@@ -37,7 +37,7 @@ CID.grain=function(){
 /* ---------- data ---------- */
 CID.PRODUCTS={
   kus:{
-    id:'kus',logo:'assets/logo-kus.webp',wide:true,name:'KUS',href:'kus.html',col:'#d8cdb8',ring:'kus',mirror:false,photo:'photos/bg-kus.jpg',
+    id:'kus',logo:'assets/logo-kus-wordmark.webp',wide:true,name:'KUS',href:'kus.html',col:'#d8cdb8',ring:'kus',mirror:false,photo:'photos/bg-kus.jpg',
     menu:'Shifts, leave and alerts, running on their own.',
     lines:['Shifts, leave,','overtime and alerts.','<em>One app that runs itself.</em>'],
     sub:'Everything the team needs to know reaches them before they have to ask.',
@@ -61,7 +61,7 @@ CID.PRODUCTS={
     ],72]
   },
   sort:{
-    id:'sort',logo:'assets/logo-sort.webp',name:'sortID',href:'sort.html',col:'#8f9aea',ring:'sort',mirror:true,photo:'photos/bg-sort.jpg',icon:'assets/forklift.webp',
+    id:'sort',logo:'assets/logo-sortid.webp',name:'sortID',href:'sort.html',col:'#8f9aea',ring:'sort',mirror:true,photo:'photos/bg-sort.jpg',icon:'assets/forklift.webp',
     menu:'Every recurring job, reminded on time.',
     lines:['Every recurring job','reminds itself','<em>when it is due.</em>'],
     sub:'No one has to keep track of the calendar. The record keeps itself.',
@@ -109,7 +109,7 @@ CID.PRODUCTS={
     ],100]
   },
   tip:{
-    id:'tip',logo:'assets/logo-tip.webp',name:'tipID',href:'tip.html',col:'#b3374f',ring:'tip',mirror:true,photo:'photos/bg-tip.jpg',
+    id:'tip',logo:'assets/logo-tipid.webp',name:'tipID',href:'tip.html',col:'#b3374f',ring:'tip',mirror:true,photo:'photos/bg-tip.jpg',
     menu:'Tips shared fairly, on the record.',
     lines:['Tips shared fairly,','openly and','<em>on the record.</em>'],
     sub:'The period notice is prepared for you, automatically.',

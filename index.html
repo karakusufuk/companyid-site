@@ -97,7 +97,7 @@ function addScene(h,build,opts={}){
   st.className='stage';
   s.appendChild(st);
   world.appendChild(s);
-  const sc={el:s,stage:st,h,name:opts.name||'',counted:opts.counted!==false,plain:!!opts.plain,lock:opts.lock,update:null,top:0,H:0};
+  const sc={el:s,stage:st,h,name:opts.name||'',counted:opts.counted!==false,plain:!!opts.plain,lock:opts.lock,steps:opts.steps,update:null,top:0,H:0};
   scenes.push(sc);
   build(sc,st);
   return sc;
@@ -137,7 +137,7 @@ addScene(4.2,(sc,st)=>{
       l.style.transform=`translate(-50%,-50%) translateX(${-o*58}vw) skewX(${-o*24}deg) scaleX(${1+o*.4}) scale(${.94+.06*a})`;
     });
   };
-},{name:'Intro',lock:[.4,1.07,1.67]});   /* one line per scroll: the page stops after each line */
+},{name:'Intro',steps:[.4,1.07,1.67]});   /* one line per scroll: the banner moves in steps */
 
 /* ---------- 2-5. product scenes ---------- */
 /* five small photos per scene: the product's own photos, each of a different kind
@@ -401,24 +401,75 @@ function layout(){
 layout();
 addEventListener('resize',layout);
 
-/* ---------- stops: a scroll, however fast, halts after each banner line, when the four tools are lit and after the about text.
-   The next scroll gesture (after a short pause of the wheel) moves on ---------- */
-let hold=null,gest=0,holdGest=0,lastWheel=0,prevY=scrollY,freeUntil=0;
+/* ---------- the banner moves in steps; later stops hold a fast scroll ----------
+   One "intent" is a new flick, a new swipe or a new notch of a mouse wheel: either the wheel had a short rest,
+   or it speeds up again after slowing down (a new swipe while the last one still glides).
+   The glide of a swipe is never an intent of its own, and a long glide never leaves the page stuck */
+const WHEEL_REST=150,STEP_WAIT=2200;
+let lastWheel=0,peak=0,low=1e9,falling=false,stepAt=-1e9,hold=null,holdAt=0,prevY=scrollY,freeUntil=0;
+/* a swipe rises to a peak and then glides down; only a rise after that fall is a new swipe */
+function intent(now,abs){
+  if(now-lastWheel>WHEEL_REST)return true;
+  if(!falling){if(abs>peak)peak=abs;else if(abs<peak*.7){falling=true;low=abs}return false}
+  if(abs<low)low=abs;
+  return abs>low*2+8;
+}
+function newSwipe(abs){peak=abs;low=1e9;falling=false}
+/* banner: one line per intent, the page never scrolls through it by itself */
+const steps=()=>{const s=scenes[0];return [0].concat(s.steps.map(l=>Math.round(s.top+l*VH())))};
+/* later stops: a fast scroll halts when the four tools are lit and after the about text */
 const stops=()=>scenes.flatMap(s=>(s.lock==null?[]:[].concat(s.lock)).map(l=>Math.round(s.top+l*VH())));
-function newGesture(){gest++;if(hold!==null&&gest>holdGest)hold=null}
-addEventListener('wheel',()=>{const n=performance.now();if(n-lastWheel>240)newGesture();lastWheel=n},{passive:true});
-addEventListener('touchstart',newGesture,{passive:true});
-addEventListener('keydown',newGesture);
+function step(dir){
+  const st=steps(),y=scrollY;
+  const t=dir>0?st.find(v=>v>y+1):[...st].reverse().find(v=>v<y-1);
+  if(t!=null)scrollTo(0,t);
+  stepAt=performance.now();
+}
+addEventListener('wheel',e=>{
+  const now=performance.now(),abs=Math.abs(e.deltaY),dir=Math.sign(e.deltaY);
+  const fresh=intent(now,abs);
+  lastWheel=now;
+  if(fresh)newSwipe(abs);
+  if(now<freeUntil||!dir)return;
+  const st=steps(),last=st[st.length-1],y=scrollY;
+  if(y<last-1||(y<=last+1&&dir<0)){
+    /* inside the banner: take over the wheel */
+    e.preventDefault();
+    if(fresh||now-stepAt>STEP_WAIT){newSwipe(abs);step(dir)}
+    return;
+  }
+  if(y<=last+1&&dir>0){
+    /* on the last line: the next intent leaves the banner, the glide that brought us here does not */
+    if(fresh||now-stepAt>STEP_WAIT)return;
+    e.preventDefault();
+    return;
+  }
+  if(hold!==null){
+    if(dir<0||fresh||now-holdAt>STEP_WAIT)hold=null;
+    else e.preventDefault();
+  }
+},{passive:false});
+addEventListener('keydown',e=>{
+  hold=null;
+  const k=e.key,down=['ArrowDown','PageDown',' ','Spacebar'].includes(k),up=['ArrowUp','PageUp'].includes(k);
+  if(!down&&!up)return;
+  const st=steps(),last=st[st.length-1],y=scrollY;
+  if(y<last-1||(y<=last+1&&up)){e.preventDefault();step(down?1:-1)}
+});
+addEventListener('touchstart',()=>{hold=null},{passive:true});
 addEventListener('scroll',()=>{
   const y=scrollY;
   if(performance.now()<freeUntil){prevY=y;return}
+  /* coming back up into the banner by a glide: settle on the last line */
+  const st=steps(),last=st[st.length-1];
+  if(prevY>last+1&&y<last-1&&performance.now()-stepAt>300){scrollTo(0,last);stepAt=performance.now();prevY=last;return}
   if(hold!==null){
     if(y>hold+1)scrollTo(0,hold);
     prevY=Math.min(y,hold);
     return;
   }
   for(const c of stops()){
-    if(prevY<c-1&&y>c+1){hold=c;holdGest=gest;scrollTo(0,c);prevY=c;return}
+    if(prevY<c-1&&y>c+1){hold=c;holdAt=performance.now();scrollTo(0,c);prevY=c;return}
   }
   prevY=y;
 },{passive:true});
