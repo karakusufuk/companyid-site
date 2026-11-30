@@ -37,7 +37,7 @@ CID.grain=function(){
 /* ---------- data ---------- */
 CID.PRODUCTS={
   kus:{
-    id:'kus',logo:'assets/logo-kus-wordmark.webp',wide:true,name:'KUS',href:'kus.html',col:'#d8cdb8',ring:'kus',mirror:false,photo:'photos/bg-kus.jpg',
+    id:'kus',logo:'assets/logo-kus-icon.webp',name:'KUS',href:'kus.html',col:'#d8cdb8',ring:'kus',mirror:false,photo:'photos/bg-kus.jpg',
     menu:'Shifts, leave and alerts, running on their own.',
     lines:['Shifts, leave,','overtime and alerts.','<em>One app that runs itself.</em>'],
     sub:'Everything the team needs to know reaches them before they have to ask.',
@@ -61,7 +61,7 @@ CID.PRODUCTS={
     ],72]
   },
   sort:{
-    id:'sort',logo:'assets/logo-sortid.webp',name:'sortID',href:'sort.html',col:'#8f9aea',ring:'sort',mirror:true,photo:'photos/bg-sort.jpg',icon:'assets/forklift.webp',
+    id:'sort',logo:'assets/logo-sortid-green.webp',name:'sortID',href:'sort.html',col:'#8f9aea',ring:'sort',mirror:true,photo:'photos/bg-sort.jpg',icon:'assets/forklift.webp',
     menu:'Every recurring job, reminded on time.',
     lines:['Every recurring job','reminds itself','<em>when it is due.</em>'],
     sub:'No one has to keep track of the calendar. The record keeps itself.',
@@ -408,7 +408,7 @@ CID.ui=function(cfg){
   cfg=cfg||{};
   const cur=cfg.current||'';
   document.body.insertAdjacentHTML('beforeend',`
-  <a class="ui" id="logo" href="index.html" aria-label="companyID"><img src="assets/logo-company.png" width="44" height="44" alt=""><span class="wm">${[...'companyID'].map(ch=>`<span>${ch}</span>`).join('')}</span></a>
+  <a class="ui" id="logo" href="index.html" aria-label="companyID"><img src="assets/logo-companyid.webp" width="44" height="44" alt=""><span class="wm">${[...'companyID'].map(ch=>`<span>${ch}</span>`).join('')}</span></a>
   <button class="ui" id="menuBtn">MENU</button>
   ${cfg.dots?'<div class="ui" id="dots"></div>':''}
   <a class="ui" id="cta" href="contact.html">Contact</a>
