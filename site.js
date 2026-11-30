@@ -11,21 +11,8 @@ const CID={clamp,sm,seg,lerp,$};
 window.CID=CID;
 
 /* ---------- grain ---------- */
+/* one fixed full-screen grain over the page, refreshed slowly (every 260 ms); photos carry no grain */
 CID.grain=function(){
-  /* static grain tile used on photos and tiles: 256px, half the pixels transparent */
-  try{
-    const n=document.createElement('canvas');
-    n.width=n.height=256;
-    const nx=n.getContext('2d'),nd=nx.createImageData(256,256);
-    for(let i=0;i<nd.data.length;i+=4){
-      nd.data[i]=nd.data[i+1]=nd.data[i+2]=0;
-      nd.data[i+3]=Math.random()<.5?Math.random()*175|0:0;
-    }
-    nx.putImageData(nd,0,0);
-    document.documentElement.style.setProperty('--noise','url('+n.toDataURL()+')');
-  }catch(e){}
-
-  /* fixed full-screen grain, refreshed slowly (every 260 ms) */
   const c=document.createElement('canvas');
   c.id='grain';
   document.body.appendChild(c);
@@ -312,10 +299,10 @@ const KINDS={
   }
 };
 
-CID.mountRing=function(box,kind,capText){
-  box.innerHTML='<svg viewBox="0 0 200 200"></svg><div class="pill"></div><div class="ringcap"></div>';
+/* a ring with its percentage pill; no small caption under it */
+CID.mountRing=function(box,kind){
+  box.innerHTML='<svg viewBox="0 0 200 200"></svg><div class="pill"></div>';
   const svg=$('svg',box),pill=$('.pill',box);
-  $('.ringcap',box).textContent=capText||'';
   const upd=KINDS[kind](svg);
   const f=p=>{pill.textContent=upd(p)};
   f(0);
@@ -348,11 +335,18 @@ CID.roll=function(root){
   });
 };
 
-/* ---------- intro: four bars fill the screen, then shrink into the logo ---------- */
+/* ---------- intro ----------
+   four bars fill the screen, then shrink into the logo one after another:
+   the right-most bar goes first and fastest, each bar to its left starts later and travels slower.
+   Once all four sit on the logo they scale to nothing, the real logo grows out of them,
+   and the name is typed beside it, letter by letter */
 CID.intro=function(done){
   /* bar colours, positions and size are those of the bars inside the companyID logo image */
   const cols=['#fb8b16','#3e7ebf','#e95146','#96ba86'];
   const FX=[.262,.39,.508,.636],FW=.108,FT=.012,FH=.955;
+  /* [delay, duration] of each bar's shrink, bar 0 is the left-most */
+  const SHR=[[.42,.84],[.28,.72],[.14,.6],[0,.48]];
+  const T_FILL=1.9,T_SHR=2.0,T_POP0=3.3,T_POP1=3.62,T_TYPE=3.55,T_STEP=.075,T_END=4.5;
   document.body.classList.add('intro','lock');
   const ov=document.createElement('div');
   ov.id='intro';
@@ -360,39 +354,41 @@ CID.intro=function(done){
   const bars=cols.map(c=>{
     const b=document.createElement('i');
     b.style.background=c;
+    b.style.transformOrigin='50% 50%';
     ov.appendChild(b);
     return b;
   });
-  const img=document.querySelector('#logo img'),letters=[...document.querySelectorAll('#logo .wm span')];
+  const logo=$('#logo'),img=$('#logo img'),letters=[...document.querySelectorAll('#logo .wm span')];
   const ease=t=>1-Math.pow(1-t,4);
   const io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-  const T_FILL=1.9,T_SHR0=2.1,T_SHR1=2.9,T_SLD0=3.0,T_SLD1=3.6,T_TYPE=3.1,T_END=4.5;
+  const back=t=>1+2.2*Math.pow(t-1,3)+1.2*Math.pow(t-1,2);   /* grows with a small overshoot */
   const t0=performance.now();
   (function f(now){
     const t=(now-t0)/1000,w=innerWidth,h=innerHeight;
-    const r=img.getBoundingClientRect(),S=r.width;
-    const m=io(clamp((t-T_SHR0)/(T_SHR1-T_SHR0)));   /* shrink into logo size */
-    const sl=io(clamp((t-T_SLD0)/(T_SLD1-T_SLD0)));  /* slide into the lockup */
+    /* the logo image may be scaled to nothing, so measure its box from the lockup */
+    const L=logo.getBoundingClientRect(),S=img.offsetWidth,lt=L.top+(L.height-S)/2;
     /* narrow cluster in the middle of the screen */
     const bw=w*.034,gap=w*.011,tot=4*bw+3*gap;
-    /* logo-sized cluster, centred on the screen, then it slides to its place in the lockup */
-    const cx=w/2-S/2;
+    const pop=clamp((t-T_POP0)/(T_POP1-T_POP0));
     bars.forEach((b,i)=>{
       const st=i*.28,k=ease(clamp((t-st)/(T_FILL-st)));
-      const sx=w/2-tot/2+i*(bw+gap),sw=bw,sh=h*k;
-      const lx0=cx+FX[i]*S,lx1=r.left+FX[i]*S,lw=FW*S,ly=r.top+FT*S,lh=FH*S;
-      const lx=lx0+(lx1-lx0)*sl;
+      const sx=w/2-tot/2+i*(bw+gap),sh=h*k;
+      const m=io(clamp((t-T_SHR-SHR[i][0])/SHR[i][1]));
+      const lx=L.left+FX[i]*S,lw=FW*S,ly=lt+FT*S,lh=FH*S;
       b.style.left=(sx+(lx-sx)*m)+'px';
-      b.style.width=(sw+(lw-sw)*m)+'px';
+      b.style.width=(bw+(lw-bw)*m)+'px';
       b.style.top=(ly*m)+'px';
       b.style.height=(sh+(lh-sh)*m)+'px';
       b.style.borderRadius=(.03*S*m)+'px';
+      b.style.transform=`scale(${1-pop})`;
     });
-    /* the name is typed while the bars slide, above the black screen */
-    letters.forEach((l,i)=>{l.style.opacity=t>T_TYPE+i*.06?1:0});
+    img.style.transform=`scale(${pop>0?back(pop):0})`;
+    /* the name is typed beside the logo, one letter at a time */
+    letters.forEach((l,i)=>{l.style.opacity=t>T_TYPE+i*T_STEP?1:0});
     if(t<T_END){
       requestAnimationFrame(f);
     }else{
+      img.style.transform='';
       document.body.classList.remove('intro');
       ov.style.transition='opacity .5s';
       ov.style.opacity=0;
@@ -405,7 +401,7 @@ CID.intro=function(done){
   })(t0);
 };
 
-/* ---------- fixed UI: logo, menu, dots, counter, contact, hint ---------- */
+/* ---------- fixed UI: logo, menu, dots, contact ---------- */
 CID.ui=function(cfg){
   cfg=cfg||{};
   const cur=cfg.current||'';
@@ -413,9 +409,7 @@ CID.ui=function(cfg){
   <a class="ui" id="logo" href="index.html" aria-label="companyID"><img src="assets/logo-company.png" width="44" height="44" alt=""><span class="wm">${[...'companyID'].map(ch=>`<span>${ch}</span>`).join('')}</span></a>
   <button class="ui" id="menuBtn">MENU</button>
   ${cfg.dots?'<div class="ui" id="dots"></div>':''}
-  <div class="ui" id="count"><span class="n"></span><span class="t"></span></div>
   <a class="ui" id="cta" href="contact.html">Contact</a>
-  ${cfg.hint?'<div class="ui" id="hint">SCROLL</div>':''}
   <div id="veil"></div><aside id="panel"><div class="mtop"><button id="closeBtn">CLOSE</button></div><div class="rows"><div class="follow"></div></div></aside>`);
 
   /* menu rows: Home, the four products, Contact */
@@ -457,11 +451,36 @@ CID.ui=function(cfg){
   })();
 
   CID.roll();
+};
 
-  /* counter: "01 / 08" and the scene name */
-  CID.setCount=(i,total,name)=>{
-    $('#count').innerHTML=`<span class="n">${String(i).padStart(2,'0')} / ${String(total).padStart(2,'0')}</span><span class="t">${name}</span>`;
-  };
+/* ---------- the seven sortID area icons, flying up like loose stars ----------
+   each icon has its own depth: near ones are bigger, faster and slightly blurred,
+   far ones are smaller, slower and a little dimmer.  x vw, depth, start delay, tilt */
+CID.FLY=[[9,1.55,.02,-10],[27,.72,.12,12],[44,1.12,.05,8],[61,.82,.18,-6],[77,1.6,.09,14],[89,.92,0,-12],[35,1.3,.24,6]];
+CID.flyIcons=function(host,base){
+  base=base||84;
+  const ics=CID.SORT_ICONS.map(([f,n])=>{
+    const im=document.createElement('img');
+    im.className='sico fly';im.src=`assets/${f}.webp`;im.alt=n;
+    host.appendChild(im);
+    return im;
+  });
+  ics.forEach((im,i)=>{
+    const [x,z]=CID.FLY[i],s=Math.round(base*z);
+    im.style.left=x+'vw';im.style.top='0';
+    im.style.width=s+'px';im.style.height=s+'px';
+    im.style.marginLeft=(-s/2)+'px';
+    im.style.zIndex=Math.round(z*10);
+    im.style.filter=z>1.3?`blur(${((z-1.3)*9).toFixed(1)}px)`:'none';
+  });
+  /* k runs from 0 (all below the screen) upward; it is not clamped, so the icons keep flying */
+  return k=>ics.forEach((im,i)=>{
+    const [x,z,dl,rot]=CID.FLY[i],kk=k-dl;
+    const y=112-kk*(118*z+22);
+    const sway=Math.sin(kk*3.2+i*1.7)*1.6;
+    im.style.opacity=z<.85?.72:1;
+    im.style.transform=`translate(${sway}vw,${y}vh) rotate(${rot+kk*26*(i%2?-1:1)}deg)`;
+  });
 };
 
 /* ---------- inner page text blocks: two turns per block, photo and text swap in place ---------- */
@@ -508,19 +527,20 @@ CID.COPY={
 
 /* one block per pair of turns: photo box on one side, text box on the other, alternating sides.
    photos are photos/in-<key>-<n>.jpg in the order of the text turns */
+/* one block per pair of turns: photo box on one side, text box on the other, alternating sides.
+   photos are photos/in-<key>-<n>.jpg in the order of the text turns */
 CID.blocksHTML=function(key){
   const c=CID.COPY[key],P=CID.PRODUCTS[key];
   let h=`<style>
-   .blk{position:relative;height:330vh}
-   .stg{position:sticky;top:0;height:100vh;overflow:hidden;background:var(--bg)}
+   .blk{position:relative;height:330vh;background:var(--bg)}
+   .stg{position:absolute;left:0;right:0;top:0;height:100vh;overflow:hidden;background:var(--bg);will-change:transform}
    .stg .glow{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen}
    .bph{position:absolute;top:13vh;height:74vh;width:32vw;overflow:hidden;background:#15161a}
-   .bph::after{content:"";position:absolute;inset:0;background-image:var(--noise);background-size:220px;opacity:.26;pointer-events:none;z-index:3}
    .bph .pl{position:absolute;inset:0;overflow:hidden;will-change:clip-path}
    .bph .pl img{position:absolute;left:0;top:-7%;width:100%;height:114%;object-fit:cover;will-change:transform}
    .btx{position:absolute;top:0;bottom:0;width:36vw;display:flex;align-items:center}
    .btx .tp{position:absolute;left:0;right:0;will-change:opacity,transform}
-   .btx h2{font-family:var(--serif);font-weight:300;font-size:clamp(32px,3.3vw,56px);line-height:1.06;letter-spacing:-.025em}
+   .btx h2{font-family:var(--serif);font-weight:400;font-size:clamp(32px,3.3vw,56px);line-height:1.06;letter-spacing:-.025em}
    .btx p{margin-top:26px;font-size:17px;line-height:1.65;max-width:30vw}
   </style>`;
   for(let i=0;i<c.length;i+=2){
@@ -538,127 +558,115 @@ CID.blocksHTML=function(key){
   return h;
 };
 
-/* between .34 and .64 of each block the second photo wipes up from the bottom and the text turns over */
-CID.blocksRun=function(root){
-  const bl=[...root.querySelectorAll('.blk')];
-  const {clamp,seg,lerp}=CID;
-  (function loop(){
-    const vh=innerHeight;
-    bl.forEach(sec=>{
-      const r=sec.getBoundingClientRect();
-      if(r.bottom<-50||r.top>vh+50)return;
-      const p=clamp(-r.top/(r.height-vh)),t=seg(p,.34,.64);
-      const [pa,pb]=sec.querySelectorAll('.pl'),[ta,tb]=sec.querySelectorAll('.tp');
-      pb.style.clipPath=`inset(${(1-t)*100}% 0 0 0)`;
-      pb.firstElementChild.style.transform=`translateY(${(1-t)*-9}%)`;
-      pa.firstElementChild.style.transform=`translateY(${lerp(0,7,t)}%)`;
-      const e=1;
-      ta.style.opacity=(1-seg(t,0,.5))*e;
-      ta.style.transform=`translateY(${-t*5+(1-e)*4}vh)`;
-      tb.style.opacity=seg(t,.5,1);
-      tb.style.transform=`translateY(${(1-t)*5}vh)`;
-    });
-    requestAnimationFrame(loop);
-  })();
-};
-
-/* ---------- calm inner page ---------- */
-/* paragraph gradient end colour per product */
+/* ---------- calm inner page ----------
+   the page scrolls smoothly: the content is a fixed layer moved by an eased copy of the scroll position.
+   Blocks pin their stage while they play, then slide away at half speed under the next block */
 CID.PC={kus:'#e6d3a6',sort:'#a3a5f2',relay:'#62d4c8',tip:'#e5708b'};
 CID.innerPage=function(key){
   const P=CID.PRODUCTS[key];
   document.documentElement.style.setProperty('--pc',CID.PC[key]);
   CID.grain();
   CID.ui({current:key});
-  CID.setCount(CID.ORDER.indexOf(key)+2,8,P.name);   /* kus 02, sort 03, relay 04, tip 05 of 08 */
   const main=document.createElement('main');
+  main.className='smooth';
   document.body.appendChild(main);
   const others=CID.ORDER.filter(k=>k!==key).map(k=>CID.PRODUCTS[k]);
   const sort=key==='sort';
   main.innerHTML=`
   <style>
+   main.smooth{position:fixed;left:0;right:0;top:0;will-change:transform}
    main section{position:relative}
    .hero{height:100vh;overflow:hidden}
+   .hero .hin{position:absolute;inset:0;will-change:transform}
    .hero .copy{position:absolute;left:7vw;bottom:15vh;max-width:46vw}
-   .hero h1{font-family:var(--serif);font-weight:300;font-size:clamp(46px,5.6vw,98px);line-height:1.02;letter-spacing:-.03em}
+   .hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(46px,5.6vw,98px);line-height:1.02;letter-spacing:-.03em}
    .hero h1 .ln{display:block}
    .hero p{margin-top:28px;font-size:18px;line-height:1.6;max-width:30vw}
-   .ringsec{min-height:100vh;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:5vw;padding:14vh 7vw}
-   .ringsec .ringbox{position:relative;width:62vh;height:62vh}
-   .ringsec .l h3,.ringsec .r h3{font-family:var(--sans);font-weight:600;font-size:clamp(26px,2.5vw,42px);line-height:1.15;letter-spacing:-.02em}
-   .ringsec .r{padding-left:1vw}
-   .ringsec p{margin-top:20px;font-size:16px;line-height:1.65;color:rgba(236,232,225,.7);max-width:24vw}
-   .scrsec{min-height:100vh;position:relative;padding:12vh 7vw;display:grid;grid-template-columns:1fr 1.25fr;align-items:center;gap:5vw}
-   .scrsec .stack{position:relative;height:62vh}
-   .scrsec .scr{transform:none}
-   .scrsec .dk{left:0;top:6vh;width:100%;max-width:42vw;height:38vh}
-   .scrsec .ph{right:2vw;top:0;width:13vw;height:50vh}
-   .bensec{padding:12vh 7vw}
-   .bensec .row{display:grid;grid-template-columns:90px 1fr;padding:30px 0;border-top:2px solid rgba(236,232,225,.16);max-width:62vw}
-   .bensec .row:last-child{border-bottom:2px solid rgba(236,232,225,.16)}
-   .bensec .no{font-size:12px;letter-spacing:.18em;color:var(--accent);padding-top:10px;font-weight:600}
-   .bensec .tx{font-family:var(--sans);font-weight:500;font-size:clamp(22px,2vw,34px);line-height:1.25;letter-spacing:-.015em}
-   .areas{position:relative;height:120vh;overflow:hidden}
-   .areas h3{position:absolute;left:7vw;top:50%;transform:translateY(-50%);font-family:var(--serif);font-weight:300;font-size:clamp(34px,3.6vw,60px);line-height:1.08;letter-spacing:-.02em;max-width:24vw}
-   .endsec{padding:14vh 7vw 18vh}
-   .endsec h2{font-family:var(--serif);font-weight:300;font-size:clamp(46px,6vw,104px);line-height:1;letter-spacing:-.03em}
-   
+   .areas{position:relative;height:130vh;overflow:hidden;background:var(--bg)}
+   .areas h3{position:absolute;left:7vw;top:50%;transform:translateY(-50%);font-family:var(--serif);font-weight:400;font-size:clamp(34px,3.6vw,60px);line-height:1.08;letter-spacing:-.02em;max-width:24vw;z-index:12}
+   .areas .sky{position:absolute;left:0;right:0;top:0;height:100vh;will-change:transform}
+   .endsec{padding:14vh 7vw 18vh;background:var(--bg)}
+   .endsec h2{font-family:var(--serif);font-weight:400;font-size:clamp(46px,6vw,104px);line-height:1;letter-spacing:-.03em}
    .endsec .row{margin-top:5vh;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-   .endsec .more{margin-top:9vh;display:flex;gap:44px;font-size:22px;font-weight:600}
+   .endsec .more{margin-top:9vh;display:flex;gap:44px;font-size:22px;font-weight:700}
    .endsec .more a{color:rgba(236,232,225,.62);transition:color .35s}.endsec .more a:hover{color:var(--accent)}
    .rv{opacity:0;transform:translateY(26px);transition:opacity 1s ease,transform 1s ease}
    .rv.in{opacity:1;transform:none}
    .rv.d1{transition-delay:.12s}.rv.d2{transition-delay:.24s}.rv.d3{transition-delay:.36s}
   </style>
-  <section class="hero">
+  <section class="hero"><div class="hin">
     <div class="photo"><div class="art" style="background:${P.art}">${CID.SIL[key]}</div><img alt="" src="${P.photo}"><div class="vig"></div></div>
     <div class="light" style="background:radial-gradient(ellipse 70% 60% at ${P.mirror?'100%':'0%'} 0%,${P.col}38,transparent 70%)"></div>
     <div class="copy">${P.logo?`<img class="plogo rv" src="${P.logo}" alt="${P.name}">`:''}
       <h1>${P.lines.map((l,i)=>`<span class="ln rv d${i}">${l}</span>`).join('')}</h1>
       <p class="rv d3">${P.sub}</p></div>
-  </section>
+  </div></section>
+  ${sort?`<section class="areas"><div class="sky"><h3 class="rv">Seven areas, <em>one record.</em></h3></div></section>`:''}
   ${CID.blocksHTML(key)}
-  ${sort?`<section class="areas"><h3 class="rv">Seven areas, <em>one record.</em></h3>${CID.SORT_ICONS.map(([f,n])=>`<img class="sico" src="assets/${f}.webp" alt="${n}" title="${n}">`).join('')}</section>`:''}
   <section class="endsec">
     <h2 class="rv">Want it in <em>your</em> business?</h2>
     <div class="row rv d1"><a class="btn" href="contact.html">Contact</a><a class="btn" href="index.html">Back to home</a></div>
     <div class="more rv d2">${others.map(o=>`<a href="${o.href}">${o.name}</a>`).join('')}</div>
   </section>`;
+  /* later sections lie on top of earlier ones */
+  [...main.children].filter(n=>n.tagName==='SECTION').forEach((s,i)=>{s.style.zIndex=i+1});
 
-  /* hero photo fades in once loaded */
+  /* hero photo shows once loaded */
   const img=$('.hero img',main);
   img.onload=()=>img.classList.add('ok');
+  if(img.complete)img.classList.add('ok');
 
-  /* gentle reveal: hero on load, everything else when it scrolls into view */
+  /* gentle reveal: hero on load, everything else when it comes into view */
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.2});
   main.querySelectorAll('.rv').forEach(n=>io.observe(n));
   setTimeout(()=>main.querySelectorAll('.hero .rv').forEach(n=>n.classList.add('in')),150);
 
-  /* sortID: the seven area icons gather from a scatter as the section scrolls in */
-  const ar=$('.areas',main);
-  if(ar){
-    const ics=[...ar.querySelectorAll('.sico')];
-    ics.forEach((im,i)=>{
-      const s=CID.SCATTER[i];
-      im.style.left=s[0]+'%';
-      im.style.top=s[1]+'%';
-      im.style.width=s[2]+'px';
-      im.style.height=s[2]+'px';
-    });
-    (function loop(){
-      const r=ar.getBoundingClientRect(),vh=innerHeight;
-      ics.forEach((im,i)=>{
-        const s=CID.SCATTER[i],k=CID.seg(vh-r.top-vh*.15-i*vh*.05,0,vh*.45);
-        const dx=(s[0]-50)*.22*(1-k),dy=(s[1]-50)*.18*(1-k);
-        im.style.opacity=.85*k;
-        im.style.filter=`blur(${(1-k)*9}px)`;
-        im.style.transform=`translate(${dx}vw,${dy}vh) scale(${.5+.5*k}) rotate(${s[3]*(1-k*.6)}deg)`;
-      });
-      requestAnimationFrame(loop);
-    })();
-  }
-  CID.roll(main);
-  CID.blocksRun(main);
-};
+  /* the page height follows the content */
+  function size(){document.body.style.height=main.offsetHeight+'px'}
+  size();
+  addEventListener('resize',size);
+  document.fonts&&document.fonts.ready.then(size);
+  addEventListener('load',size);
 
+  const hin=$('.hero .hin',main),hero=$('.hero',main);
+  const ar=$('.areas',main),sky=ar&&$('.sky',ar),fly=ar&&CID.flyIcons(sky,96);
+  const bl=[...main.querySelectorAll('.blk')].map(sec=>{
+    const [pa,pb]=sec.querySelectorAll('.pl'),[ta,tb]=sec.querySelectorAll('.tp');
+    return {sec,stg:$('.stg',sec),pa,pb,ta,tb};
+  });
+  let cur=scrollY;
+  (function loop(){
+    const vh=innerHeight;
+    cur+=(scrollY-cur)*.085;
+    if(Math.abs(scrollY-cur)<.2)cur=scrollY;
+    main.style.transform=`translate3d(0,${-cur}px,0)`;
+    /* the hero drifts up at half speed while the next section covers it */
+    hin.style.transform=`translate3d(0,${Math.min(cur,vh)*.5}px,0)`;
+    /* sortID: the seven icons fly up through the areas section, the sky stays on screen while it passes */
+    if(ar){
+      const top=ar.offsetTop,H=ar.offsetHeight,rel=cur-top;
+      if(rel>-vh&&rel<H){
+        sky.style.transform=`translate3d(0,${clamp(rel,0,H-vh)}px,0)`;
+        fly(.35+(rel+vh)/(H+vh)*1.05);
+      }
+    }
+    bl.forEach(b=>{
+      const top=b.sec.offsetTop,H=b.sec.offsetHeight,rel=cur-top;
+      if(rel<-vh||rel>H)return;
+      /* pinned while it plays, then it slides away at half speed under the next block */
+      const pin=clamp(rel,0,H-vh),out=Math.max(0,rel-(H-vh));
+      b.stg.style.transform=`translate3d(0,${pin+out*.5}px,0)`;
+      const p=clamp(rel/(H-vh)),t=seg(p,.34,.64);
+      b.pb.style.clipPath=`inset(${(1-t)*100}% 0 0 0)`;
+      b.pb.firstElementChild.style.transform=`translateY(${(1-t)*-9}%)`;
+      b.pa.firstElementChild.style.transform=`translateY(${lerp(0,7,t)}%)`;
+      b.ta.style.opacity=1-seg(t,0,.5);
+      b.ta.style.transform=`translateY(${-t*5}vh)`;
+      b.tb.style.opacity=seg(t,.5,1);
+      b.tb.style.transform=`translateY(${(1-t)*5}vh)`;
+    });
+    requestAnimationFrame(loop);
+  })();
+  CID.roll(main);
+};
 })();

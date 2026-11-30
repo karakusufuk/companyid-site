@@ -24,24 +24,27 @@ Fonts come from Google Fonts (Geist 300/400/500/600), so the machine needs an in
 | `kus.html`, `sort.html`, `relay.html`, `tip.html` | Inner page shells; each calls `CID.innerPage('<key>')` |
 | `contact.html` | Contact page |
 | `assets/` | companyID, sortID, relayID and tipID logos and the seven sortID area icons |
-| `photos/` | All photos: `bg-*` scene backgrounds, `s-*` small home tiles, `in-*` inner-page block photos, `bg-breath` |
+| `photos/` | All photos: `bg-*` scene backgrounds and `bg-breath`, `in-*` inner-page block photos (also used for the home tiles), `ufuk.png` portrait |
 
 ## Home page scenes
 
-Heights are in viewports; scenes overlap by one viewport and each has a sticky 100vh stage.
+Scenes overlap by one viewport: each next stage slides up over the previous one while the previous keeps moving, so the screen is never left empty. Timelines are written in viewports of scroll (`update(t)`).
 
-1. **Intro / banner** (4): a framed colour window grows 20% while "Run the shift.", "Keep the record.", "Get your time back." cut in at .12, .3 and .48, then the banner lifts away.
-2. **KUS** (9): five small photos arrive one after another, the background photo opens from the centre, then the screens, the copy and the roster ring.
-3. **sortID** (9): photos rise through the middle one at a time beside the recurring-check sentence, then the same photo, screens, copy and ring sequence.
-4. **Breath** (3, not counted in the dots): a purple-tinted photo opens and "Nothing here should depend on someone remembering." fades in.
-5. **relayID** (9): the product scene with its own tile direction and the handover ring.
-6. **tipID** (9): the product scene, mirrored, with the tip-share ring.
-7. **Together** (3.4): "One shift. Four tools. One record." with a line filling and the four tools lighting up in turn.
-8. **About** (2.4): three headline lines and the studio paragraph fade in.
-9. **Contact** (plain): "Let's talk." and the Contact button.
+1. **Banner** (4.2): one line per scroll, all the same size, in the middle of the screen ("Run the shift.", "Keep the record.", "Get your time back."); the old line slides out left, skewed and stretched. A fast scroll stops after the third line. The window keeps rising while the next scene cuts it.
+2. **KUS** (7): five photos fly in one by one from outside the screen, from different sides; the background photo opens from the centre and the photos leave through the far side. At 80% open the ring starts, at a quarter of the ring the phone and desktop screens arrive, the words come last over a light shade; past half of the ring the photo softens.
+3. **sortID** (8): wide photos strung on a diagonal glide up and to the right beside the recurring-check sentence, then the same photo, ring, screens and words sequence (shade from the right).
+4. **Breath** (3.2, not in the dots): a black stage with "Nothing here should depend on someone remembering."; the seven area icons fly up through it, then the purple photo opens and the sentence turns negative over it.
+5. **relayID** (7) and 6. **tipID** (7): the product sequence with their own photos and rings.
+7. **Together** (4.2): the four tools light up one by one and each one's phone appears above it; a fast scroll stops when tipID is lit.
+8. **About** (3.4): three lines and the paragraph, with the portrait on the right; a fast scroll stops when the paragraph is in.
+9. **Let's talk** (plain): the portrait stays in place.
 
-The fixed UI (logo, MENU, dots rail, counter "01 / 08", Contact pill, SCROLL hint) sits above every scene; the counter and dots follow the eight counted scenes.
+The fixed UI is the logo, MENU, the dots rail and the Contact pill.
 
 ## Inner pages
 
-Hero photo with the product headline, then 330vh blocks where a second photo wipes up from the bottom while the text turns over (two turns per block, sides alternate), sortID's "Seven areas, one record." icon section, and the end section with Contact, Back to home and links to the other three tools.
+The content scrolls smoothly (an eased copy of the scroll position moves a fixed layer). Hero photo with the product headline; for sortID, "Seven areas, one record." with the seven icons flying up at different depths and speeds; then 330vh blocks where a second photo wipes up from the bottom while the text turns over (sides alternate), each block sliding away at half speed under the next; then the end section with Contact, Back to home and the other three tools.
+
+## Photos
+
+No grain on photos; every photo is slightly desaturated. Home tiles are chosen from the inner-page photos for now; `../docs/06-FOTOGRAF-PROMPTLARI.md` holds the prompts for new ones. `photos/ufuk.png` is the portrait.
