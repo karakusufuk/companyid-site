@@ -336,71 +336,63 @@ CID.roll=function(root){
 };
 
 /* ---------- intro ----------
-   four bars fill the screen. Then each bar shrinks inside its own lane, never entering another's:
-   the right-most bar goes first and fastest, each bar to its left starts later and takes longer.
-   Once all four are small they move together, in order, onto the bars of the logo; there they scale
-   to nothing, the real logo grows out of them, and the name is typed beside it, letter by letter */
+   the three arcs of the companyID logo, cut apart, sit inside each other in the middle of the screen.
+   Each turns a little on the logo's own centre into place, at its own speed: the inner one to the right,
+   the middle one to the left, the outer one to the right. Together they then shrink to nothing where they are,
+   the logo grows to its size at the top, and the name is typed beside it, letter by letter */
 CID.intro=function(done){
-  /* bar colours, positions and size are those of the bars inside the companyID logo image */
-  const cols=['#fb8b16','#3e7ebf','#e95146','#96ba86'];
-  const FX=[.262,.39,.508,.636],FW=.108,FT=.012,FH=.955;
-  /* [delay, duration] of each bar's shrink, bar 0 is the left-most */
-  const SHR=[[.45,.62],[.3,.56],[.15,.5],[0,.44]];
-  const T_FILL=1.9,T_SHR=2.0,T_G0=3.07,T_G1=3.5,T_POP0=3.5,T_POP1=3.82,T_TYPE=3.78,T_STEP=.075,T_END=4.65;
+  /* [start angle in degrees (negative turns to the right into place), start, duration] for inner, middle, outer */
+  const ARCS=[['arc-inner',-34,.15,1.45],['arc-middle',42,.25,1.9],['arc-outer',-24,.2,1.65]];
+  const ORIGIN='49.9% 46.65%';                 /* the arcs' common centre inside the logo square */
+  const T_SHR0=2.3,T_SHR1=2.66,T_POP0=2.56,T_POP1=2.9,T_TYPE=2.86,T_STEP=.075,T_END=3.75;
   document.body.classList.add('intro','lock');
   const ov=document.createElement('div');
   ov.id='intro';
-  document.body.appendChild(ov);
-  const bars=cols.map(c=>{
-    const b=document.createElement('i');
-    b.style.background=c;
-    b.style.transformOrigin='50% 50%';
-    ov.appendChild(b);
-    return b;
+  const box=document.createElement('div');
+  box.style.cssText='position:absolute;left:50%;top:50%;width:min(62vh,62vw);height:min(62vh,62vw);transform:translate(-50%,-50%);transform-origin:'+ORIGIN;
+  const layers=ARCS.map(([f])=>{
+    const im=document.createElement('img');
+    im.src=`assets/${f}.webp`;im.alt='';
+    im.style.cssText='position:absolute;inset:0;width:100%;height:100%;opacity:0;transform-origin:'+ORIGIN+';will-change:transform,opacity';
+    box.appendChild(im);
+    return im;
   });
-  const logo=$('#logo'),img=$('#logo img'),letters=[...document.querySelectorAll('#logo .wm span')];
-  const ease=t=>1-Math.pow(1-t,4);
+  ov.appendChild(box);
+  document.body.appendChild(ov);
+  const img=$('#logo img'),letters=[...document.querySelectorAll('#logo .wm span')];
+  const out=t=>1-Math.pow(1-t,3);
   const io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
   const back=t=>1+2.2*Math.pow(t-1,3)+1.2*Math.pow(t-1,2);   /* grows with a small overshoot */
-  const t0=performance.now();
-  (function f(now){
-    const t=(now-t0)/1000,w=innerWidth,h=innerHeight;
-    /* the logo image may be scaled to nothing, so measure its box from the lockup */
-    const L=logo.getBoundingClientRect(),S=img.offsetWidth,lt=L.top+(L.height-S)/2;
-    /* narrow cluster in the middle of the screen */
-    const bw=w*.034,gap=w*.011,tot=4*bw+3*gap;
-    const pop=clamp((t-T_POP0)/(T_POP1-T_POP0));
-    bars.forEach((b,i)=>{
-      const st=i*.28,k=ease(clamp((t-st)/(T_FILL-st)));
-      const sx=w/2-tot/2+i*(bw+gap),sh=h*k;
-      const m=io(clamp((t-T_SHR-SHR[i][0])/SHR[i][1]));   /* shrink, inside its own lane */
-      const g=io(clamp((t-T_G0)/(T_G1-T_G0)));             /* all together onto the logo */
-      const lx=L.left+FX[i]*S,lw=FW*S,ly=lt+FT*S,lh=FH*S;
-      const cx=(sx+bw/2)+((lx+lw/2)-(sx+bw/2))*g,wb=bw+(lw-bw)*m;
-      b.style.left=(cx-wb/2)+'px';
-      b.style.width=wb+'px';
-      b.style.top=(ly*m)+'px';
-      b.style.height=(sh+(lh-sh)*m)+'px';
-      b.style.borderRadius=(.03*S*m)+'px';
-      b.style.transform=`scale(${1-pop})`;
-    });
-    img.style.transform=`scale(${pop>0?back(pop):0})`;
-    /* the name is typed beside the logo, one letter at a time */
-    letters.forEach((l,i)=>{l.style.opacity=t>T_TYPE+i*T_STEP?1:0});
-    if(t<T_END){
-      requestAnimationFrame(f);
-    }else{
-      img.style.transform='';
-      document.body.classList.remove('intro');
-      ov.style.transition='opacity .5s';
-      ov.style.opacity=0;
-      setTimeout(()=>{
-        ov.remove();
-        document.body.classList.remove('lock');
-        done&&done();
-      },520);
-    }
-  })(t0);
+  /* start once the three layers are ready, so the first frames are never empty */
+  Promise.all(layers.map(l=>l.decode().catch(()=>{}))).then(()=>{
+    const t0=performance.now();
+    (function f(now){
+      const t=(now-t0)/1000;
+      layers.forEach((l,i)=>{
+        const [,a0,st,du]=ARCS[i],k=clamp((t-st)/du);
+        l.style.opacity=clamp((t-st)/.45);
+        l.style.transform=`rotate(${(a0*(1-out(k))).toFixed(3)}deg)`;
+      });
+      const shr=io(clamp((t-T_SHR0)/(T_SHR1-T_SHR0)));
+      box.style.transform=`translate(-50%,-50%) scale(${1-shr})`;
+      const pop=clamp((t-T_POP0)/(T_POP1-T_POP0));
+      img.style.transform=`scale(${pop>0?back(pop):0})`;
+      letters.forEach((l,i)=>{l.style.opacity=t>T_TYPE+i*T_STEP?1:0});
+      if(t<T_END){
+        requestAnimationFrame(f);
+      }else{
+        img.style.transform='';
+        document.body.classList.remove('intro');
+        ov.style.transition='opacity .5s';
+        ov.style.opacity=0;
+        setTimeout(()=>{
+          ov.remove();
+          document.body.classList.remove('lock');
+          done&&done();
+        },520);
+      }
+    })(t0);
+  });
 };
 
 /* ---------- fixed UI: logo, menu, dots, contact ---------- */
