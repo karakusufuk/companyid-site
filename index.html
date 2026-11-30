@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>companyID</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+#world{position:relative}
+.scene{position:relative}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden;background:var(--bg)}
+.scene.plain .stage{position:relative}
+
+/* banner */
+.bn{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 5vw}
+.bn .bt{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center}
+.bn .ln{width:max-content;font-family:var(--serif);font-weight:400;letter-spacing:-.03em;line-height:.98;white-space:nowrap;will-change:transform,opacity}
+#bslot{position:absolute;left:50%;top:50%;width:45vw;height:40vh;transform:translate(-50%,-50%);border-radius:0;overflow:hidden;z-index:0;background:#15171a;border:2px solid rgba(236,232,225,.2)}
+#bslot div{position:absolute;inset:-30%;background:radial-gradient(circle at 30% 40%,rgba(143,154,234,.28),transparent 40%),radial-gradient(circle at 70% 60%,rgba(77,179,168,.2),transparent 42%),radial-gradient(circle at 50% 20%,rgba(179,55,79,.22),transparent 38%);animation:drift 14s linear infinite}
+@keyframes drift{to{transform:rotate(360deg)}}
+
+/* product scene */
+.photo{will-change:clip-path;z-index:2}
+.photo .art,.photo img{will-change:transform}
+.light{z-index:3}
+.tile{position:absolute;left:50%;top:50%;border-radius:var(--r);opacity:0;will-change:transform,opacity;background:#1a1b1e;overflow:hidden;z-index:1;border:2px solid rgba(236,232,225,.08)}
+.tile::after{content:"";position:absolute;inset:0;background:var(--t)}
+.copy{position:absolute;max-width:28vw;top:12vh;z-index:5}
+.copy h2{font-family:var(--serif);font-weight:300;font-size:clamp(32px,3.4vw,58px);line-height:1.06;letter-spacing:-.02em}
+.copy h2 .ln{display:block;will-change:opacity,transform}
+.copy p{margin-top:24px;font-size:16px;line-height:1.6;will-change:opacity,transform}
+.copy .plogo{opacity:0;will-change:opacity,transform}
+#world .ringbox{z-index:4}
+.scr{z-index:5}
+
+/* breath */
+#breathPanel{position:absolute;inset:0;background:#171a2c;overflow:hidden;will-change:clip-path}
+#breathPanel img{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover}
+#breathPanel .bt{position:absolute;inset:0;background:rgba(26,28,66,.66);mix-blend-mode:normal}
+#breathTxt{z-index:2;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 16vw}
+#breathTxt div{font-family:var(--serif);font-weight:300;font-size:clamp(34px,4.4vw,74px);line-height:1.1;letter-spacing:-.02em}
+#breathTxt .ln{display:block}
+
+/* integration */
+.int{position:absolute;inset:0}
+.int h2{position:absolute;left:6vw;top:20vh;font-family:var(--serif);font-weight:300;font-size:clamp(34px,4vw,68px);line-height:1.05;letter-spacing:-.02em;max-width:46vw}
+.line{position:absolute;left:10vw;right:10vw;top:64vh;height:2px;background:rgba(236,232,225,.14)}
+.line i{position:absolute;left:0;top:0;height:2px;background:var(--ink);width:0}
+.node{position:absolute;top:64vh;width:0}
+.node .c{position:absolute;left:-10px;top:-10px;width:20px;height:20px;border-radius:50%;border:2px solid rgba(236,232,225,.4);background:var(--bg);transition:all .5s}
+.node.on .c{background:var(--c);border-color:var(--c);box-shadow:0 0 0 7px color-mix(in srgb,var(--c) 22%,transparent)}
+.node .t{position:absolute;top:34px;left:-110px;width:220px;text-align:center;opacity:.25;transition:opacity .5s}
+.node.on .t{opacity:1}
+.node .t b{display:block;font-family:var(--sans);font-weight:600;font-size:22px;margin-bottom:8px}
+.node .t span{font-size:13.5px;line-height:1.5;color:rgba(236,232,225,.7);display:block}
+
+/* about / end */
+.about{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 12vw 0 6vw}
+.about h2{font-family:var(--serif);font-weight:300;font-size:clamp(38px,5vw,88px);line-height:1.02;letter-spacing:-.03em}
+.about h2 .ln{display:block}
+.about p{margin-top:36px;max-width:40vw;font-size:18px;line-height:1.65}
+.end{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 6vw}
+.end h2{font-family:var(--serif);font-weight:300;font-size:clamp(60px,12vw,200px);line-height:.95;letter-spacing:-.04em}
+.end .row{margin-top:5vh;display:flex;align-items:center;gap:18px}
+</style>
+</head>
+<body>
+<main id="world"></main>
+<script src="site.js"></script>
+<script>
+const {clamp,sm,seg,lerp,$,PRODUCTS,ORDER}=CID;
+CID.grain();
+CID.ui({dots:true,hint:true,current:'home'});
+const world=$('#world'),VH=()=>window.innerHeight;
+
+/* ---------- scene engine ----------
+   every scene is a tall section with a sticky 100vh stage;
+   h is its height in viewports, update(p) receives its progress 0..1 */
+const scenes=[];
+function addScene(h,build,opts={}){
+  const s=document.createElement('section');
+  s.className='scene'+(opts.plain?' plain':'');
+  const st=document.createElement('div');
+  st.className='stage';
+  s.appendChild(st);
+  world.appendChild(s);
+  const sc={el:s,stage:st,h,name:opts.name||'',counted:opts.counted!==false,plain:!!opts.plain,update:()=>{},top:0,H:0};
+  scenes.push(sc);
+  build(sc,st);
+  return sc;
+}
+
+/* ---------- 1. banner: a small window grows a little, the three lines cut in on top of it ---------- */
+addScene(4,(sc,st)=>{
+  st.innerHTML=`<div class="bn" id="bn"><div id="bslot"><div></div></div>
+    <div class="bt"><div class="ln">Run the shift.</div><div class="ln">Keep the <em>record.</em></div><div class="ln">Get your time back.</div></div></div>`;
+  const lns=[...st.querySelectorAll('.ln')],slot=$('#bslot',st),bn=$('#bn',st);
+  /* every line gets the same width (60% of the viewport), never taller than 19vh */
+  function fit(){
+    const w=innerWidth*.6,hmax=VH()*.19;
+    lns.forEach(l=>{
+      l.style.fontSize='100px';
+      const ow=l.scrollWidth;
+      let fs=100*w/ow;
+      fs=Math.min(fs,hmax/.98);
+      l.style.fontSize=fs+'px';
+    });
+  }
+  document.fonts&&document.fonts.ready.then(fit);
+  fit();
+  addEventListener('resize',fit);
+  sc.update=p=>{
+    /* the window never fills the screen: it grows 20% by the time the last line has appeared, then holds */
+    slot.style.transform=`translate(-50%,-50%) scale(${1+.2*seg(p,0,.7)})`;
+    [.12,.3,.48].forEach((t,i)=>{lns[i].style.visibility=p>=t?'visible':'hidden'});
+    bn.style.transform=`translateY(${-seg(p,.9,1)*10}vh)`;
+  };
+},{name:'Intro'});
+
+/* ---------- 2-5. product scenes ----------
+   chained photo arrival; each scene has its own direction and character */
+const SETS={
+  kus:{bg:'bg-kus',sm:[1,2,3,4,5].map(n=>'s-kus-'+n)},
+  sort:{bg:'bg-sort',sm:[1,2,3,4,5].map(n=>'s-sort-'+n)},
+  relay:{bg:'bg-relay',sm:[1,2,3,4,5].map(n=>'s-relay-'+n)},
+  tip:{bg:'bg-tip',sm:[1,2,3,4,5].map(n=>'s-tip-'+n)}
+};
+/* resting place of the five small photos: x vw, y vh, width vw, aspect (w/h), tilt.
+   near-square, a little wide or a little tall, each a different size */
+const REST={
+  kus:  [[-27,-17,28,1.2,-3],[31,-22,20,.8,4],[1,26,30,1.25,2],[-33,23,24,1.4,5],[31,18,26,1.4,-4]],
+  sort: [[30,-22,21,.8,5],[-27,-15,29,1.25,-5],[4,26,26,1.4,2],[-33,25,22,.8,6],[33,20,27,1.2,-3]],
+  relay:[[-15,-23,27,1.25,-3],[31,-15,22,.8,4],[-31,13,24,1.4,6],[3,27,29,1.2,-2],[35,24,23,1.4,5]],
+  tip:  [[-32,-20,22,.8,-5],[24,-24,29,1.25,4],[34,10,21,.8,-3],[-9,24,28,1.4,6],[-34,24,24,1.2,-2]]
+};
+const hOf=r=>r[2]*1.7778/r[3];   /* tile height in vh from its width in vw and aspect */
+/* where the tiles come from, in which order, how their path bends, and how they ease in */
+const DIR={kus:[-1,.25],sort:[1,1],relay:[.2,-1],tip:[-1,-1]};
+const ORD={kus:[0,1,2,3,4],sort:[4,2,0,3,1],relay:[2,0,4,1,3],tip:[1,3,0,4,2]};
+const CURVE={
+  kus:  [[4,-3],[-4,4],[3,4],[-4,-4],[4,3]],
+  sort: [[-7,5],[6,-5],[-5,-7],[7,4],[-5,6]],
+  relay:[[5,-2],[-6,3],[5,3],[-5,-3],[6,2]],
+  tip:  [[8,-5],[-7,6],[6,7],[-8,-5],[5,8]]
+};
+const EASE={
+  kus:t=>1-Math.pow(1-t,3),
+  sort:t=>1-Math.pow(1-t,4),
+  relay:t=>Math.sin(t*Math.PI/2),
+  tip:t=>1-Math.pow(1-t,3.5)
+};
+/* starting offsets of the phone and desktop screens */
+const PH_IN={kus:[0,-75],sort:[0,75],relay:[8,-75],tip:[-8,75]};
+const DK_IN={kus:[-52,10],sort:[52,14],relay:[-46,16],tip:[50,8]};
+
+ORDER.forEach((key,idx)=>{
+  const P=PRODUCTS[key],m=P.mirror,sgn=m?-1:1;
+  addScene(9,(sc,st)=>{
+    const side=m?'right':'left';
+    st.innerHTML=`
+    <div class="photo"><div class="art" style="background:${P.art}">${CID.SIL[key]}</div><img alt="" src="photos/${SETS[key].bg}.jpg"><div class="vig"></div></div>
+    <div class="light" style="background:radial-gradient(ellipse 70% 60% at ${m?'100%':'0%'} 0%,${P.col}38,transparent 70%)"></div>
+    ${SETS[key].sm.map(n=>`<div class="tile"><img alt="" src="photos/${n}.jpg"></div>`).join('')}
+    <div class="copy" style="${side}:6vw;--pc:${CID.PC[key]}">${P.logo?`<img class="plogo" src="${P.logo}" alt="${P.name}">`:''}
+      <h2>${P.lines.map(l=>`<span class="ln">${l}</span>`).join('')}</h2><p>${P.sub}</p></div>
+   
+    <div class="ringbox" style="left:calc(${m?48:52}vw - 29vh);top:21vh;width:58vh;height:58vh"></div>
+    <div class="scr dk" style="${m?'left':'right'}:-5vw;bottom:10vh;width:31vw;height:36vh">${CID.deskScreen(...P.desk)}</div>
+    <div class="scr ph" style="${m?'left':'right'}:18vw;top:8vh;width:11vw;height:38vh">${CID.phoneScreen(...P.ph)}</div>`;
+
+    const photo=$('.photo',st),art=$('.art',st),img=$('img',st),light=$('.light',st);
+    const tiles=[...st.querySelectorAll('.tile')];
+    const rest=REST[key],dir=DIR[key],ord=ORD[key],cur=CURVE[key],ease=EASE[key];
+    tiles.forEach((t,i)=>{
+      const r=rest[i],h=hOf(r);
+      t.style.width=r[2]+'vw';
+      t.style.height=h+'vh';
+      t.style.marginLeft=(-r[2]/2)+'vw';
+      t.style.marginTop=(-h/2)+'vh';
+      t.style.setProperty('--t',`radial-gradient(circle at ${40+i*10}% 30%,rgba(255,255,255,${.05+i*.012}),transparent 55%),linear-gradient(${150+i*20}deg,${P.col}26,transparent)`);
+    });
+    const lns=[...st.querySelectorAll('.copy .ln')],sub=$('.copy p',st),plogo=$('.copy .plogo',st);
+    const dk=$('.scr.dk',st),ph=$('.scr.ph',st),rb=$('.ringbox',st);
+    const upd=CID.mountRing(rb,P.ring,P.cap);
+    const dkIn=DK_IN[key],phIn=PH_IN[key];
+
+    /* sortID uses a different arrival (CHAIN): one photo at a time rises through the middle */
+    const CHAIN=key==='sort';
+    let chainPos=null,chainTxt=null;
+    if(CHAIN){
+      /* no scale anywhere: photos only translate. Each one rises into the middle, rests, then leaves to the upper right
+         while the next one is already rising from the lower left */
+      const bx=[0,-14,-5,-16,-7];
+      chainPos=rest.map((r,i)=>({w:r[2],h:hOf(r),bx:bx[i]}));
+      tiles.forEach((t,i)=>{
+        const q=chainPos[i];
+        t.style.width=q.w+'vw';
+        t.style.height=q.h+'vh';
+        t.style.marginLeft=(-q.w/2)+'vw';
+        t.style.marginTop=(-q.h/2)+'vh';
+      });
+      /* the sentence on the left while the chain runs */
+      chainTxt=document.createElement('p');
+      chainTxt.className='chaintxt gp';
+      chainTxt.style.setProperty('--pc','#a3a5f2');
+      chainTxt.textContent='Every recurring check, certificate and supplier visit sits in one calendar, so none of it depends on someone remembering.';
+      chainTxt.style.cssText='position:absolute;left:8vw;top:50%;width:30vw;margin:-9vh 0 0;font:500 2.1vw/1.28 Geist,sans-serif;letter-spacing:-.02em;opacity:0;z-index:2';
+      st.appendChild(chainTxt);
+    }
+    function chainUpdate(p){
+      const f=-.8+6.2*clamp(p/.54);
+      tiles.forEach((t,i)=>{
+        const q=chainPos[i],tt=f-i,te=tt-Math.sin(tt*6.2832)*.12;
+        let x,y;
+        if(te<0){x=i?q.bx-(-te)*26:0;y=-te*78}   /* rising from the lower left */
+        else{x=q.bx+te*34;y=-te*52}              /* leaving to the upper right */
+        t.style.opacity=(te>-1.15&&te<1.7)?1:0;
+        t.style.clipPath='none';
+        t.style.transform=`translate(${x}vw,${y}vh)`;
+      });
+      chainTxt.style.opacity=seg(f,3.1,3.6)*(1-seg(p,.5,.56));
+    }
+
+    sc.update=p=>{
+      if(CHAIN)chainUpdate(p);
+      /* chained arrival: each tile takes one long, soft, one-way path; the next starts while the last is still gliding */
+      if(!CHAIN)tiles.forEach((t,i)=>{
+        const slot=ord.indexOf(i),s0=slot*.04,dur=.3;
+        const k=clamp((p-s0)/dur),e=ease(k),r=rest[i];
+        const ox=r[0]+dir[0]*66+(i-2)*3,oy=r[1]+dir[1]*74-(i%2?5:0);
+        const bend=Math.sin(Math.PI*e);
+        /* after arriving the tile keeps drifting the way it was travelling, very slowly */
+        const gx=-dir[0]*p*(5+i*1.1)+Math.sin(p*11+i*2.1)*.8;
+        const gy=-dir[1]*p*(3.5+i*.8)+Math.cos(p*9+i*1.3)*.7;
+        const x=lerp(ox,r[0],e)+cur[i][0]*bend+gx;
+        const y=lerp(oy,r[1],e)+cur[i][1]*bend+gy;
+        const rot=lerp(r[4]+dir[0]*18-(i%2?10:0),r[4],e)+p*(i%2?-1:1)*4+Math.sin(p*8+i)*.9;
+        t.style.opacity=k>0?1:0;
+        t.style.transform=`translate(${x}vw,${y}vh) rotate(${rot}deg)`;
+      });
+
+      /* the one background photo opens from the centre; only its content parallaxes */
+      const e=seg(p,.48,.66);
+      photo.style.clipPath=`inset(${lerp(50,0,e)}% ${lerp(50,0,e)}% ${lerp(50,0,e)}% ${lerp(50,0,e)}%)`;
+      art.style.transform=`translateY(${lerp(3,-3,p)}%)`;
+      img.style.opacity=1;
+      img.style.transform=`translateY(${lerp(3,-3,p)}%)`;
+      light.style.opacity=seg(p,.56,.7);
+
+      /* screens arrive, then keep sliding at their own speed, apart from the photo */
+      const sd=seg(p,.64,.78),sp=seg(p,.68,.8),dr=clamp((p-.78)/.22);
+      dk.style.transform=`translate(${(1-sd)*Math.abs(dkIn[0])*sgn+sgn*dr*2.4}vw,${(1-sd)*dkIn[1]-dr*3.5}vh) rotate(${sgn*(-1.4-(1-sd)*4)+sgn*dr*1.8}deg)`;
+      ph.style.transform=`translate(${(1-sp)*phIn[0]-sgn*dr*1.6}vw,${(1-sp)*phIn[1]-dr*2.6}vh) rotate(${sgn*(2+(1-sp)*5)-sgn*dr*2.4}deg)`;
+      dk.style.opacity=sd>0?1:0;
+      ph.style.opacity=sp>0?1:0;
+
+      /* copy waits until the photo covers the stage, then each line cuts in whole */
+      const tv=p>=.7?1:0;
+      plogo&&(plogo.style.opacity=tv);
+      lns.forEach((l,i)=>{l.style.opacity=p>=.72+i*.04?1:0});
+      const vs=seg(p,.88,.94);
+      sub.style.opacity=tv*vs;
+      sub.style.transform=`translateY(${(1-vs)*2}vh)`;
+
+      /* ring */
+      const rp=seg(p,.72,.98);
+      rb.style.opacity=seg(p,.7,.76);
+      upd(rp);
+    };
+  },{name:P.name});
+  /* breath: a tinted photo opens between sortID and relayID (not counted in the dots) */
+  if(key==='sort'){
+    addScene(3,(sc,st)=>{
+      st.innerHTML=`<div id="breathPanel"><img alt="" src="photos/bg-breath.jpg"><div class="bt"></div></div><div id="breathTxt"><div><span class="ln">Nothing here should depend on</span><span class="ln">someone <em>remembering.</em></span></div></div>`;
+      const pn=$('#breathPanel',st),bi=$('img',pn),ls=[...st.querySelectorAll('#breathTxt .ln')];
+      sc.update=p=>{
+        const s=seg(p,0,.5);
+        pn.style.clipPath=`inset(${lerp(40,0,s)}% ${lerp(36,0,s)}% ${lerp(40,0,s)}% ${lerp(36,0,s)}%)`;
+        bi.style.transform=`translateY(${lerp(4,-4,p)}%)`;
+        ls.forEach((l,i)=>{
+          const v=seg(p,.4+i*.18,.6+i*.18);
+          l.style.opacity=.1+.9*v;
+          l.style.transform=`translateY(${(1-v)*3}vh)`;
+        });
+      };
+    },{counted:false,name:'Breath'});
+  }});
+
+/* ---------- 6. integration: one line, four tools lighting up in turn ---------- */
+addScene(3.4,(sc,st)=>{
+  const items=ORDER.map((k,i)=>({P:PRODUCTS[k],x:10+i*(80/3)}));
+  const txt={
+    kus:'Runs the roster and the alerts.',
+    sort:'Keeps every recurring job on time.',
+    relay:'Carries the handover between shifts.',
+    tip:'Shares the tips on the record.'
+  };
+  st.innerHTML=`<div class="int"><h2>One shift. Four tools. <em>One record.</em></h2><div class="line"><i></i></div>
+   ${items.map(o=>`<div class="node" style="left:${o.x}vw;--c:${o.P.col}"><div class="c"></div><div class="t"><b>${o.P.name}</b><span>${txt[o.P.id]}</span></div></div>`).join('')}</div>`;
+  const nodes=[...st.querySelectorAll('.node')],bar=$('.line i',st);
+  sc.update=p=>{
+    bar.style.width=(seg(p,.08,.82)*80)+'vw';
+    nodes.forEach((n,i)=>n.classList.toggle('on',p>.12+i*.2));
+  };
+},{name:'Together'});
+
+/* ---------- 7. about ---------- */
+addScene(2.4,(sc,st)=>{
+  st.innerHTML=`<div class="about"><h2><span class="ln">I design and build</span><span class="ln">software for people</span><span class="ln">who <em>run shifts.</em></span></h2>
+  <p>Fifteen years in design, six of them running my own studio with a team of eight. Now I build apps end to end, from the first sketch to the last line of code.</p></div>`;
+  const ls=[...st.querySelectorAll('.ln')],pp=$('p',st);
+  sc.update=p=>{
+    ls.forEach((l,i)=>{
+      const v=seg(p,.08+i*.16,.26+i*.16);
+      l.style.opacity=.1+.9*v;
+      l.style.transform=`translateY(${(1-v)*3}vh)`;
+    });
+    const v=seg(p,.62,.8);
+    pp.style.opacity=v;
+    pp.style.transform=`translateY(${(1-v)*2}vh)`;
+  };
+},{name:'About'});
+
+/* ---------- 8. end ---------- */
+addScene(1,(sc,st)=>{
+  st.innerHTML=`<div class="end"><h2>Let’s <em>talk.</em></h2><div class="row"><a class="btn" href="contact.html">Contact</a></div></div>`;
+},{name:'Contact',plain:true});
+
+/* ---------- layout: stack scenes with a one-viewport overlap ---------- */
+function layout(){
+  const vh=VH();
+  let y=0;
+  scenes.forEach((sc,i)=>{
+    const H=sc.plain?vh:sc.h*vh;
+    sc.el.style.height=H+'px';
+    sc.el.style.marginTop=(i?-vh:0)+'px';
+    sc.el.style.zIndex=i+1;
+    sc.top=i?y-vh:0;
+    sc.H=H;
+    y=sc.top+H;
+  });
+}
+layout();
+addEventListener('resize',layout);
+
+/* ---------- dots rail: one dot per counted scene ---------- */
+const counted=scenes.filter(s=>s.counted),dots=$('#dots');
+counted.forEach(s=>{
+  const b=document.createElement('button');
+  b.setAttribute('aria-label',s.name);
+  b.onclick=()=>scrollTo({top:s.top+(s.plain?0:2),behavior:'smooth'});
+  dots.appendChild(b);
+});
+$('#cta').onclick=e=>{e.preventDefault();location.href='contact.html'};
+
+CID.roll();
+CID.intro();
+
+/* ---------- frame loop: eased scroll drives every scene, the dots, the counter and the hint ---------- */
+let cur=scrollY;
+const hint=$('#hint');
+(function frame(){
+  const tg=scrollY;
+  cur+=(tg-cur)*.14;
+  if(Math.abs(tg-cur)<.3)cur=tg;
+  const vh=VH();
+  scenes.forEach(sc=>{
+    if(sc.plain)return;
+    sc.update(clamp((cur-sc.top)/Math.max(1,sc.H-2*vh)));
+  });
+  let a=0;
+  counted.forEach((s,i)=>{if(cur>=s.top-vh*.5)a=i});
+  const bs=dots.children;
+  for(let i=0;i<bs.length;i++)bs[i].classList.toggle('on',i===a);
+  CID.setCount(a+1,counted.length,counted[a].name);
+  hint.style.opacity=cur<80?1:0;
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

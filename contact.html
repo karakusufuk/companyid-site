@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact · companyID</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+ .c{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:0 7vw}
+ .c h1{font-family:var(--serif);font-weight:300;font-size:clamp(70px,13vw,220px);line-height:.95;letter-spacing:-.04em}
+
+ .c p{margin-top:4vh;font-size:19px;line-height:1.6;max-width:34vw}
+ .c .row{margin-top:5vh;display:flex;gap:18px;flex-wrap:wrap}
+ .c .more{margin-top:9vh;display:flex;gap:44px;font-family:var(--serif);font-size:28px;font-weight:300}
+ .c .more a{color:rgba(236,232,225,.62);transition:color .35s}.c .more a:hover{color:var(--accent)}
+ .rv{opacity:0;transform:translateY(26px);animation:in 1s ease forwards}
+ @keyframes in{to{opacity:1;transform:none}}
+</style></head>
+<body><script src="site.js"></script>
+<script>
+/* shared UI; the Contact pill is hidden on its own page */
+CID.grain();CID.ui({current:'contact'});CID.setCount(8,8,"Contact");CID.roll();
+document.querySelector('#cta').style.display='none';
+/* big line, paragraph, buttons and product links rise in one after another */
+document.body.insertAdjacentHTML('beforeend',`<main class="c"><h1 class="rv">Let’s <em>talk.</em></h1>
+<p class="rv gp" style="animation-delay:.2s">Tell me about your business and which of the four tools would take work off your team.</p>
+<div class="row rv" style="animation-delay:.35s"><a class="btn" href="https://ufuk.ie" target="_blank" rel="noopener">Get in touch</a><a class="btn" href="index.html">Back to home</a></div>
+<div class="more rv" style="animation-delay:.5s"><a href="kus.html">KUS</a><a href="sort.html">sortID</a><a href="relay.html">relayID</a><a href="tip.html">tipID</a></div></main>`);
+</script></body></html>
