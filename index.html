@@ -55,9 +55,10 @@
 .node.on .c{background:var(--c);border-color:var(--c);box-shadow:0 0 0 7px color-mix(in srgb,var(--c) 22%,transparent),0 0 34px 6px color-mix(in srgb,var(--c) 45%,transparent)}
 .node .t{position:absolute;top:34px;left:-110px;width:220px;text-align:center;opacity:.25;transition:opacity .5s}
 .node.on .t{opacity:1}
-.node .t b{display:block;font-family:var(--sans);font-weight:700;font-size:22px;margin-bottom:8px;transition:color .35s}
+.node .t .nlogo{display:block;margin:0 auto 12px;width:56px;height:56px;border-radius:22%;box-shadow:0 8px 24px rgba(0,0,0,.45);transition:transform .35s}
+.node .t .nlogo.wide{width:auto;height:40px;border-radius:0;box-shadow:none;margin-top:8px;margin-bottom:16px}
 .node .t span{font-size:13.5px;line-height:1.5;color:rgba(236,232,225,.7);display:block}
-.node:hover .t b{color:var(--c)}
+.node:hover .t .nlogo{transform:scale(1.06)}
 .node .nph{left:-5.5vw;top:calc(-38vh - 34px);width:11vw;height:38vh;opacity:0;transform-origin:50% 100%}
 
 /* about / end; the portrait sits on the right and stays while Let's talk comes in */
@@ -183,7 +184,7 @@ ORDER.forEach(key=>{
     <div class="photo"><div class="art" style="background:${P.art}">${CID.SIL[key]}</div><img alt="" src="photos/${SETS[key].bg}.jpg"><div class="vig"></div><div class="tint" style="background:color-mix(in srgb,${P.col} 32%,#777)"></div></div>
     <div class="light" style="background:radial-gradient(ellipse 70% 60% at ${m?'100%':'0%'} 0%,${P.col}38,transparent 70%)"></div>
     ${SETS[key].sm.map(n=>`<div class="tile"><img alt="" src="photos/${n}.jpg"></div>`).join('')}
-    <div class="copy" style="${side}:6vw;--pc:${CID.PC[key]}">${P.logo?`<img class="plogo" src="${P.logo}" alt="${P.name}">`:''}
+    <div class="copy" style="${side}:6vw;--pc:${CID.PC[key]}">${P.logo?`<img class="plogo${P.wide?' wide':''}" src="${P.logo}" alt="${P.name}">`:''}
       <h2>${P.lines.map(l=>`<span class="ln">${l}</span>`).join('')}</h2><p>${P.sub}</p></div>
     <div class="ringbox" style="left:calc(${m?48:52}vw - 29vh);top:21vh;width:58vh;height:58vh"></div>
     <div class="scr dk" style="${m?'left':'right'}:1vw;bottom:9vh;width:38vw;height:40vh">${CID.deskScreen(...P.desk)}</div>
@@ -337,7 +338,7 @@ addScene(4.2,(sc,st)=>{
     tip:'Shares the tips on the record.'
   };
   st.innerHTML=`<div class="int"><h2>One shift. Four tools. <em>One record.</em></h2>
-   ${items.map(o=>`<a class="node" href="${o.P.href}" style="left:${o.x}vw;--c:${o.P.col}"><div class="scr ph nph">${CID.phoneScreen(...o.P.ph)}</div><div class="c"></div><div class="t"><b>${o.P.name}</b><span>${txt[o.P.id]}</span></div></a>`).join('')}</div>`;
+   ${items.map(o=>`<a class="node" href="${o.P.href}" style="left:${o.x}vw;--c:${o.P.col}"><div class="scr ph nph">${CID.phoneScreen(...o.P.ph)}</div><div class="c"></div><div class="t"><img class="nlogo${o.P.wide?' wide':''}" src="${o.P.logo}" alt="${o.P.name}"><span>${txt[o.P.id]}</span></div></a>`).join('')}</div>`;
   const nodes=[...st.querySelectorAll('.node')],phs=nodes.map(n=>$('.nph',n)),hd=$('.int h2',st);
   const ON=[.25,.7,1.15,1.6];
   sc.update=t=>{

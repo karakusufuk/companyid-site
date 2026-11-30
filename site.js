@@ -37,7 +37,7 @@ CID.grain=function(){
 /* ---------- data ---------- */
 CID.PRODUCTS={
   kus:{
-    id:'kus',logo:'assets/logo-kus.webp',name:'KUS',href:'kus.html',col:'#d8cdb8',ring:'kus',mirror:false,photo:'photos/bg-kus.jpg',
+    id:'kus',logo:'assets/logo-kus.webp',wide:true,name:'KUS',href:'kus.html',col:'#d8cdb8',ring:'kus',mirror:false,photo:'photos/bg-kus.jpg',
     menu:'Shifts, leave and alerts, running on their own.',
     lines:['Shifts, leave,','overtime and alerts.','<em>One app that runs itself.</em>'],
     sub:'Everything the team needs to know reaches them before they have to ask.',
@@ -416,11 +416,12 @@ CID.ui=function(cfg){
 
   /* menu rows: Home, the four products, Contact */
   const rowsEl=$('.rows');
+  /* the four products show their logos instead of their names */
   const items=[{k:'home',name:'Home',sub:'Back to the start.',href:'index.html'}]
-    .concat(CID.ORDER.map(k=>CID.PRODUCTS[k]).map(p=>({k:p.id,name:p.name,sub:p.menu,href:p.href})));
+    .concat(CID.ORDER.map(k=>CID.PRODUCTS[k]).map(p=>({k:p.id,name:p.name,sub:p.menu,href:p.href,logo:p.logo,wide:p.wide})));
   items.push({k:'contact',name:'Contact',sub:'Tell me about your business.',href:'contact.html'});
   items.forEach(m=>rowsEl.insertAdjacentHTML('beforeend',
-    `<a class="mrow ${m.k===cur?'cur':''}" href="${m.href}"><span class="nm">${m.name}</span><span class="sub">${m.sub}</span></a>`));
+    `<a class="mrow ${m.k===cur?'cur':''}" href="${m.href}" aria-label="${m.name}"><span class="nm">${m.logo?`<img class="mlogo${m.wide?' wide':''}" src="${m.logo}" alt="${m.name}">`:m.name}</span><span class="sub">${m.sub}</span></a>`));
 
   /* open / close */
   const panel=$('#panel'),veil=$('#veil');
@@ -603,7 +604,7 @@ CID.innerPage=function(key){
     <div class="photo"><div class="art" style="background:${P.art}">${CID.SIL[key]}</div><img alt="" src="${P.photo}"><div class="vig"></div></div>
     <div class="light" style="background:radial-gradient(ellipse 70% 60% at ${P.mirror?'100%':'0%'} 0%,${P.col}38,transparent 70%)"></div>
     <div class="dim"></div>
-    <div class="copy">${P.logo?`<img class="plogo rv" src="${P.logo}" alt="${P.name}">`:''}
+    <div class="copy">${P.logo?`<img class="plogo rv${P.wide?' wide':''}" src="${P.logo}" alt="${P.name}">`:''}
       <h1>${P.lines.map((l,i)=>`<span class="ln rv d${i}">${l}</span>`).join('')}</h1>
       <p class="rv d3">${P.sub}</p></div>
   </div></section>

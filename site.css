@@ -117,6 +117,11 @@ body.intro #logo .wm span{opacity:0}
 .btn,#cta{font-weight:700}
 #menuBtn,#closeBtn{font-weight:700}
 .plogo{width:58px;height:58px;border-radius:22%;display:block;margin-bottom:22px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+/* KUS has a wordmark, not an app icon */
+.plogo.wide{width:auto;height:44px;border-radius:0;box-shadow:none}
+/* logos in the menu rows; the light KUS wordmark sits on a dark chip */
+.mrow .nm img.mlogo{display:block;width:52px;height:52px;border-radius:22%;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.mrow .nm img.mlogo.wide{width:auto;height:52px;padding:10px 16px;border-radius:14px;background:#16171a;box-sizing:border-box}
 .sico{position:absolute;border-radius:50%;object-fit:cover;will-change:transform,opacity,filter;pointer-events:none}
 
 /* ---------- letter roll ---------- */
