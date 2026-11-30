@@ -26,7 +26,7 @@
 .photo{will-change:clip-path,filter;z-index:2}
 .photo .art,.photo img{will-change:transform}
 .light{z-index:3}
-.shade{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0}
+.tint{position:absolute;inset:0;mix-blend-mode:multiply;opacity:0;pointer-events:none}
 .tile{position:absolute;left:50%;top:50%;opacity:0;will-change:transform,opacity;background:#1a1b1e;overflow:hidden;z-index:1;border:2px solid rgba(236,232,225,.08)}
 .copy{position:absolute;max-width:28vw;top:12vh;z-index:5}
 .copy h2{font-family:var(--serif);font-weight:400;font-size:clamp(32px,3.4vw,58px);line-height:1.06;letter-spacing:-.02em}
@@ -108,7 +108,7 @@ function addScene(h,build,opts={}){
 addScene(4.2,(sc,st)=>{
   st.innerHTML=`<div class="bn" id="bn"><div id="bslot"><div></div></div>
     <div class="bt"><div class="ln">Run the shift.</div><div class="ln">Keep the <em>record.</em></div><div class="ln">Get your time back.</div></div></div>`;
-  const lns=[...st.querySelectorAll('.ln')],slot=$('#bslot',st),bn=$('#bn',st);
+  const lns=[...st.querySelectorAll('.ln')],slot=$('#bslot',st);
   /* one size for all three lines: the middle line is 60% of the screen wide, never taller than 19vh */
   function fit(){
     lns.forEach(l=>{l.style.fontSize='100px'});
@@ -121,8 +121,12 @@ addScene(4.2,(sc,st)=>{
   fit();
   addEventListener('resize',fit);
   const IN=[.12,.72,1.32];   /* when each line comes in, in viewports of scroll */
+  const bt=$('.bt',st);
   sc.update=t=>{
-    slot.style.transform=`translate(-50%,-50%) scale(${1+.2*seg(t,0,1.7)})`;
+    /* after the last line the words and the window rise at different speeds; the next scene cuts them while they move */
+    const up=Math.max(0,t-1.85);
+    slot.style.transform=`translate(-50%,-50%) translateY(${-up*28}vh) scale(${1+.2*seg(t,0,1.7)})`;
+    bt.style.transform=`translateY(${-up*66}vh)`;
     lns.forEach((l,i)=>{
       /* the old line is already sliding away before the new one cuts in, so they never sit on each other */
       const a=seg(t,IN[i]+(i?.07:0),IN[i]+(i?.32:.25)),o=i<2?seg(t,IN[i+1]-.03,IN[i+1]+.2):0;
@@ -131,18 +135,17 @@ addScene(4.2,(sc,st)=>{
       l.style.filter=`blur(${((1-a)*10+o*7).toFixed(2)}px)`;
       l.style.transform=`translate(-50%,-50%) translateX(${-o*58}vw) skewX(${-o*24}deg) scaleX(${1+o*.4}) scale(${.94+.06*a})`;
     });
-    /* after the last line the whole banner keeps rising; the next scene cuts it while it moves */
-    bn.style.transform=`translateY(${-Math.max(0,t-1.85)*42}vh)`;
   };
-},{name:'Intro',lock:1.66});
+},{name:'Intro',lock:[.4,1.07,1.67]});   /* one line per scroll: the page stops after each line */
 
 /* ---------- 2-5. product scenes ---------- */
-/* five small photos per scene, chosen from different kinds of work */
+/* five small photos per scene: the product's own photos, each of a different kind
+   (new ones from docs/06-FOTOGRAF-PROMPTLARI.md replace these as they arrive) */
 const SETS={
-  kus:  {bg:'bg-kus',  sm:['in-kus-7','in-tip-1','in-relay-2','in-kus-10','in-kus-4']},
-  sort: {bg:'bg-sort', sm:['in-sort-4','in-sort-6','in-relay-6','in-tip-5','in-sort-2']},
-  relay:{bg:'bg-relay',sm:['in-relay-1','in-relay-3','in-tip-4','in-kus-8','in-sort-5']},
-  tip:  {bg:'bg-tip',  sm:['in-tip-3','in-tip-2','in-relay-4','in-tip-6','in-relay-5']}
+  kus:  {bg:'bg-kus',  sm:['in-kus-4','in-kus-7','in-kus-10','in-kus-2','in-kus-5']},
+  sort: {bg:'bg-sort', sm:['in-sort-4','in-sort-2','in-sort-5','in-sort-3','in-sort-1']},
+  relay:{bg:'bg-relay',sm:['in-relay-1','in-relay-3','in-relay-5','in-relay-6','in-relay-2']},
+  tip:  {bg:'bg-tip',  sm:['in-tip-6','in-tip-2','in-tip-4','in-tip-1','in-tip-5']}
 };
 /* resting place of the five small photos: x vw, y vh (from the centre), width vw, aspect (w/h), tilt */
 const REST={
@@ -177,38 +180,40 @@ ORDER.forEach(key=>{
   addScene(CHAIN?8:7,(sc,st)=>{
     const side=m?'right':'left';
     st.innerHTML=`
-    <div class="photo"><div class="art" style="background:${P.art}">${CID.SIL[key]}</div><img alt="" src="photos/${SETS[key].bg}.jpg"><div class="vig"></div></div>
+    <div class="photo"><div class="art" style="background:${P.art}">${CID.SIL[key]}</div><img alt="" src="photos/${SETS[key].bg}.jpg"><div class="vig"></div><div class="tint" style="background:color-mix(in srgb,${P.col} 32%,#777)"></div></div>
     <div class="light" style="background:radial-gradient(ellipse 70% 60% at ${m?'100%':'0%'} 0%,${P.col}38,transparent 70%)"></div>
-    <div class="shade" style="background:linear-gradient(${m?270:90}deg,rgba(0,0,0,.32) 0%,rgba(0,0,0,.14) 30%,rgba(0,0,0,0) 56%)"></div>
     ${SETS[key].sm.map(n=>`<div class="tile"><img alt="" src="photos/${n}.jpg"></div>`).join('')}
     <div class="copy" style="${side}:6vw;--pc:${CID.PC[key]}">${P.logo?`<img class="plogo" src="${P.logo}" alt="${P.name}">`:''}
       <h2>${P.lines.map(l=>`<span class="ln">${l}</span>`).join('')}</h2><p>${P.sub}</p></div>
     <div class="ringbox" style="left:calc(${m?48:52}vw - 29vh);top:21vh;width:58vh;height:58vh"></div>
-    <div class="scr dk" style="${m?'left':'right'}:-5vw;bottom:10vh;width:31vw;height:36vh">${CID.deskScreen(...P.desk)}</div>
-    <div class="scr ph" style="${m?'left':'right'}:18vw;top:8vh;width:11vw;height:38vh">${CID.phoneScreen(...P.ph)}</div>`;
+    <div class="scr dk" style="${m?'left':'right'}:1vw;bottom:9vh;width:38vw;height:40vh">${CID.deskScreen(...P.desk)}</div>
+    <div class="scr ph" style="${m?'left':'right'}:20vw;top:7vh;width:11vw;height:38vh">${CID.phoneScreen(...P.ph)}</div>`;
 
-    const photo=$('.photo',st),art=$('.art',st),img=$('.photo img',st),light=$('.light',st),shade=$('.shade',st);
-    const tiles=[...st.querySelectorAll('.tile')];
-    const lns=[...st.querySelectorAll('.copy .ln')],sub=$('.copy p',st),plogo=$('.copy .plogo',st);
+    const photo=$('.photo',st),art=$('.art',st),img=$('.photo img',st),light=$('.light',st),tint=$('.tint',st);
+    const tiles=[...st.querySelectorAll('.tile')],timgs=tiles.map(t=>$('img',t));
+    const copy=$('.copy',st),lns=[...st.querySelectorAll('.copy .ln')],sub=$('.copy p',st),plogo=$('.copy .plogo',st);
     const dk=$('.scr.dk',st),ph=$('.scr.ph',st),rb=$('.ringbox',st);
     const upd=CID.mountRing(rb,P.ring);
     const dkIn=DK_IN[key],phIn=PH_IN[key];
+    /* every tile photo is a little larger than its frame, so what it shows can drift as it moves */
+    timgs.forEach(im=>{im.style.inset='-9%';im.style.width='118%';im.style.height='118%'});
+    const inner=(i,x,y)=>{timgs[i].style.transform=`translate(${(-x*.07).toFixed(2)}vw,${(-y*.07).toFixed(2)}vh)`};
 
-    /* timeline in viewports: the photo opens O0→O1, the ring starts when the photo is 80% open,
+    /* timeline in viewports: the photo opens O0→O1; the ring comes in while it is about 80% open,
        the screens when the ring is a quarter drawn, the words last */
-    const O0=CHAIN?2.7:1.6,O1=O0+1,R0=O0+.8,R1=R0+2.9,S0=R0+.25*(R1-R0),X0=S0+.78;
+    const O0=CHAIN?2.7:1.6,O1=O0+1,R0=O0+.62,R1=R0+2.9,S0=R0+.25*(R1-R0),X0=S0+.78;
 
     let tileUpdate;
     if(CHAIN){
-      /* sortID: wide photos strung on a diagonal, each one meets the lower-left corner of the one before.
-         The view travels down the string, so the photos glide up and to the right; nothing scales */
-      const W=[36,32,38,33,30];
+      /* sortID: wide photos on a loose diagonal, each one roughly below and to the left of the one before,
+         with clear space between them. The view travels down the string; nothing scales */
+      const W=[33,29,35,30,28],GX=[4,7,3,6],GY=[5,3,7,4],JX=[0,2,-2,3,-1];
       const pos=[];
       W.forEach((w,i)=>{
         const h=w*1.7778/1.5;
         if(!i){pos.push({x:0,y:0,w,h});return}
         const q=pos[i-1];
-        pos.push({x:q.x-q.w/2-w/2+5,y:q.y+q.h/2+h/2-7,w,h});
+        pos.push({x:q.x-q.w/2-w/2-GX[i-1]+JX[i],y:q.y+q.h/2+h/2+GY[i-1],w,h});
       });
       tiles.forEach((t,i)=>{
         const q=pos[i];
@@ -221,15 +226,16 @@ ORDER.forEach(key=>{
       txt.textContent='Every recurring check, certificate and supplier visit sits in one calendar, so none of it depends on someone remembering.';
       st.appendChild(txt);
       tileUpdate=t=>{
-        /* f: which photo the view is centred on; the last one settles right of centre, clear of the sentence */
+        /* f: which photo the view is centred on; at the end the last one settles right of centre, clear of the sentence */
         const f=lerp(-.8,4,clamp((t+.7)/3.4))+.3*clamp((t-2.7)/1.2);
         const i0=clamp(Math.floor(f),0,3),fr=f-i0;
         const a=pos[i0],b=pos[i0+1];
         let cx=a.x+(b.x-a.x)*fr,cy=a.y+(b.y-a.y)*fr;
         cx-=18*seg(f,2.2,3.4);
         tiles.forEach((tl,i)=>{
-          const q=pos[i];
-          tl.style.transform=`translate(${q.x-cx}vw,${q.y-cy}vh)`;
+          const q=pos[i],x=q.x-cx,y=q.y-cy;
+          tl.style.transform=`translate(${x}vw,${y}vh)`;
+          inner(i,x,y);
         });
         txt.style.opacity=seg(f,2.9,3.4)*(1-seg(t,O0,O0+.3));
       };
@@ -237,7 +243,7 @@ ORDER.forEach(key=>{
       const rest=REST[key],from=FROM[key],bend=BEND[key];
       const geo=rest.map((r,i)=>{
         const h=hOf(r),[dx,dy]=from[i];
-        return {r,h,a:offscreen(r[0],r[1],dx,dy,r[2],h),b:offscreen(r[0],r[1],-dx,-dy,r[2],h)};
+        return {r,h,a:offscreen(r[0],r[1],dx,dy,r[2],h),dx,dy};
       });
       tiles.forEach((t,i)=>{
         const {r,h}=geo[i];
@@ -245,53 +251,58 @@ ORDER.forEach(key=>{
         t.style.marginLeft=(-r[2]/2)+'vw';t.style.marginTop=(-h/2)+'vh';
       });
       tileUpdate=t=>{
-        /* arrive one after another from outside the screen; leave through the far side while the photo opens */
-        const gone=seg(t,O0,O0+.3);
+        /* arrive one after another from outside the screen, on different sides; then, one by one and slowly,
+           they fade away around the growing photo while drifting on */
         tiles.forEach((tl,i)=>{
-          const {r,a,b}=geo[i],k=clamp((t+.7-i*.27)/.85),e=outEase(k),bn=Math.sin(Math.PI*e);
+          const {r,a,dx,dy}=geo[i],k=clamp((t+.7-i*.27)/.85),e=outEase(k),bn=Math.sin(Math.PI*e);
           const drift=Math.max(0,t-(-.7+i*.27+.85));
-          let x=lerp(a[0],r[0],e)+bend[i][0]*bn-(a[0]-r[0])*.012*drift;
-          let y=lerp(a[1],r[1],e)+bend[i][1]*bn-(a[1]-r[1])*.012*drift;
-          const g=inEase(gone);
-          x=lerp(x,b[0],g);y=lerp(y,b[1],g);
-          const rot=lerp(r[4]+(i%2?-12:12),r[4],e)+drift*(i%2?-1.5:1.5);
-          tl.style.opacity=k>0&&gone<1?1:0;
+          const n=Math.hypot(dx,dy);
+          const x=lerp(a[0],r[0],e)+bend[i][0]*bn-dx/n*drift*2.2;
+          const y=lerp(a[1],r[1],e)+bend[i][1]*bn-dy/n*drift*2.2;
+          const fade=seg(t,O0-.2+i*.08,O0+.15+i*.08);
+          const rot=lerp(r[4]+(i%2?-12:12),r[4],e)+drift*(i%2?-1.2:1.2);
+          tl.style.opacity=k>0?(1-fade).toFixed(3):0;
           tl.style.transform=`translate(${x}vw,${y}vh) rotate(${rot}deg)`;
+          inner(i,x,y);
         });
       };
     }
 
     sc.update=t=>{
       tileUpdate(t);
+      /* while the next scene slides over this one, every layer leaves at its own speed */
+      const c=clamp(t-(sc.h-2));
       /* the one background photo opens from the centre; only its content parallaxes */
       const e=seg(t,O0,O1),ins=lerp(50,0,e);
       photo.style.clipPath=`inset(${ins}% ${ins}% ${ins}% ${ins}%)`;
+      photo.style.transform=`translateY(${-c*6}vh)`;
       const par=lerp(3,-3,clamp((t+1)/sc.h));
       art.style.transform=`translateY(${par}%)`;
       img.style.opacity=1;
       img.style.transform=`translateY(${par}%)`;
       light.style.opacity=seg(t,O0+.4,O1+.2);
 
-      /* the ring appears at 80% open and draws as you scroll; past halfway the photo softens */
+      /* the ring draws as you scroll; from its half to 80% the photo darkens under the product's colour */
       const rp=clamp((t-R0)/(R1-R0));
-      rb.style.opacity=seg(t,R0,R0+.25);
+      rb.style.opacity=seg(t,R0-.08,R0+.12);
+      rb.style.transform=`translateY(${-c*15}vh)`;
       upd(sm(rp));
-      photo.style.filter=rp>.5?`blur(${(2.5*seg(rp,.5,.8)).toFixed(2)}px)`:'none';
+      tint.style.opacity=seg(rp,.5,.8);
 
       /* screens arrive once the ring is a quarter drawn, then keep sliding at their own speed */
       const sd=seg(t,S0,S0+.6),sp=seg(t,S0+.12,S0+.72),dr=Math.max(0,(t-(S0+.72))/2.2);
-      dk.style.transform=`translate(${(1-sd)*Math.abs(dkIn[0])*sgn+sgn*dr*2.4}vw,${(1-sd)*dkIn[1]-dr*3.5}vh) rotate(${sgn*(-1.4-(1-sd)*4)+sgn*dr*1.8}deg)`;
-      ph.style.transform=`translate(${(1-sp)*phIn[0]-sgn*dr*1.6}vw,${(1-sp)*phIn[1]-dr*2.6}vh) rotate(${sgn*(2+(1-sp)*5)-sgn*dr*2.4}deg)`;
+      dk.style.transform=`translate(${(1-sd)*Math.abs(dkIn[0])*sgn+sgn*dr*2.4}vw,${(1-sd)*dkIn[1]-dr*3.5-c*24}vh) rotate(${sgn*(-1.4-(1-sd)*4)+sgn*dr*1.8}deg)`;
+      ph.style.transform=`translate(${(1-sp)*phIn[0]-sgn*dr*1.6}vw,${(1-sp)*phIn[1]-dr*2.6-c*34}vh) rotate(${sgn*(2+(1-sp)*5)-sgn*dr*2.4}deg)`;
       dk.style.opacity=sd>0?1:0;
       ph.style.opacity=sp>0?1:0;
 
-      /* the words come last, over a light shade on their side; each line cuts in whole */
-      shade.style.opacity=seg(t,X0-.25,X0+.3);
+      /* the words come last; each line cuts in whole */
+      copy.style.transform=`translateY(${-c*20}vh)`;
       plogo&&(plogo.style.opacity=t>=X0?1:0);
       lns.forEach((l,i)=>{l.style.opacity=t>=X0+.1+i*.1?1:0});
       const vs=seg(t,X0+.45,X0+.75);
       sub.style.opacity=vs;
-      sub.style.transform=`translateY(${(1-vs)*2}vh)`;
+      sub.style.transform=`translateY(${(1-vs)*2-c*6}vh)`;
     };
   },{name:P.name});
 
@@ -299,13 +310,17 @@ ORDER.forEach(key=>{
   if(key==='sort'){
     addScene(3.2,(sc,st)=>{
       st.innerHTML=`<div id="breathPanel"><img alt="" src="photos/bg-breath.jpg"><div class="bt"></div></div><div id="breathTxt"><div><span class="ln">Nothing here should depend on</span><span class="ln">someone <em>remembering.</em></span></div></div><div id="breathSky"></div>`;
-      const pn=$('#breathPanel',st),bi=$('img',pn);
+      const pn=$('#breathPanel',st),bi=$('img',pn),tx=$('#breathTxt',st);
       /* the seven area icons fly up through the passage */
       const fly=CID.flyIcons($('#breathSky',st),88);
       sc.update=t=>{
         const s=seg(t,.15,.6),ins=lerp(50,0,s);
         pn.style.clipPath=`inset(${ins}% ${ins}% ${ins}% ${ins}%)`;
         bi.style.transform=`translateY(${lerp(4,-4,clamp((t+1)/3.2))}%)`;
+        /* covered by the next scene: the sentence leaves faster than the photo */
+        const c=clamp(t-1.2);
+        pn.style.transform=`translateY(${-c*8}vh)`;
+        tx.style.transform=`translateY(${-c*24}vh)`;
         fly((t+1)/1.9);
       };
     },{counted:false,name:'Breath'});
@@ -323,10 +338,14 @@ addScene(4.2,(sc,st)=>{
   };
   st.innerHTML=`<div class="int"><h2>One shift. Four tools. <em>One record.</em></h2>
    ${items.map(o=>`<a class="node" href="${o.P.href}" style="left:${o.x}vw;--c:${o.P.col}"><div class="scr ph nph">${CID.phoneScreen(...o.P.ph)}</div><div class="c"></div><div class="t"><b>${o.P.name}</b><span>${txt[o.P.id]}</span></div></a>`).join('')}</div>`;
-  const nodes=[...st.querySelectorAll('.node')],phs=nodes.map(n=>$('.nph',n));
+  const nodes=[...st.querySelectorAll('.node')],phs=nodes.map(n=>$('.nph',n)),hd=$('.int h2',st);
   const ON=[.25,.7,1.15,1.6];
   sc.update=t=>{
+    /* covered by the next scene: the headline and each tool leave at their own speed */
+    const c=clamp(t-2.2);
+    hd.style.transform=`translateY(${-c*26}vh)`;
     nodes.forEach((n,i)=>{
+      n.style.transform=`translateY(${-c*(9+i*4)}vh)`;
       n.classList.toggle('on',t>ON[i]);
       const v=seg(t,ON[i],ON[i]+.35);
       phs[i].style.opacity=v;
@@ -341,14 +360,16 @@ addScene(3.4,(sc,st)=>{
   <p>Fifteen years in design, six of them running my own studio with a team of eight. Now I build apps end to end, from the first sketch to the last line of code.</p></div>`;
   const ls=[...st.querySelectorAll('.ln')],pp=$('p',st),me=$('#me');
   sc.update=t=>{
+    /* covered by Let's talk: the lines and the paragraph leave at different speeds */
+    const c=clamp(t-1.4);
     ls.forEach((l,i)=>{
       const v=seg(t,.05+i*.17,.3+i*.17);
       l.style.opacity=.1+.9*v;
-      l.style.transform=`translateY(${(1-v)*3}vh)`;
+      l.style.transform=`translateY(${(1-v)*3-c*(16+i*6)}vh)`;
     });
     const v=seg(t,.6,.95);
     pp.style.opacity=v;
-    pp.style.transform=`translateY(${(1-v)*2}vh)`;
+    pp.style.transform=`translateY(${(1-v)*2-c*10}vh)`;
     /* the portrait rides in with this stage, then stays put through Let's talk */
     me.style.display=t>-1?'block':'none';
     me.style.transform=`translateY(${clamp(-t,0,1)*100}vh)`;
@@ -379,10 +400,10 @@ function layout(){
 layout();
 addEventListener('resize',layout);
 
-/* ---------- stops: a scroll, however fast, halts at the end of the banner, the four tools and the about text.
+/* ---------- stops: a scroll, however fast, halts after each banner line, when the four tools are lit and after the about text.
    The next scroll gesture (after a short pause of the wheel) moves on ---------- */
 let hold=null,gest=0,holdGest=0,lastWheel=0,prevY=scrollY,freeUntil=0;
-const stops=()=>scenes.filter(s=>s.lock!=null).map(s=>Math.round(s.top+s.lock*VH()));
+const stops=()=>scenes.flatMap(s=>(s.lock==null?[]:[].concat(s.lock)).map(l=>Math.round(s.top+l*VH())));
 function newGesture(){gest++;if(hold!==null&&gest>holdGest)hold=null}
 addEventListener('wheel',()=>{const n=performance.now();if(n-lastWheel>240)newGesture();lastWheel=n},{passive:true});
 addEventListener('touchstart',newGesture,{passive:true});

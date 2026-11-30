@@ -37,7 +37,7 @@ CID.grain=function(){
 /* ---------- data ---------- */
 CID.PRODUCTS={
   kus:{
-    id:'kus',name:'KUS',href:'kus.html',col:'#d8cdb8',ring:'kus',mirror:false,photo:'photos/bg-kus.jpg',
+    id:'kus',logo:'assets/logo-kus.webp',name:'KUS',href:'kus.html',col:'#d8cdb8',ring:'kus',mirror:false,photo:'photos/bg-kus.jpg',
     menu:'Shifts, leave and alerts, running on their own.',
     lines:['Shifts, leave,','overtime and alerts.','<em>One app that runs itself.</em>'],
     sub:'Everything the team needs to know reaches them before they have to ask.',
@@ -336,17 +336,17 @@ CID.roll=function(root){
 };
 
 /* ---------- intro ----------
-   four bars fill the screen, then shrink into the logo one after another:
-   the right-most bar goes first and fastest, each bar to its left starts later and travels slower.
-   Once all four sit on the logo they scale to nothing, the real logo grows out of them,
-   and the name is typed beside it, letter by letter */
+   four bars fill the screen. Then each bar shrinks inside its own lane, never entering another's:
+   the right-most bar goes first and fastest, each bar to its left starts later and takes longer.
+   Once all four are small they move together, in order, onto the bars of the logo; there they scale
+   to nothing, the real logo grows out of them, and the name is typed beside it, letter by letter */
 CID.intro=function(done){
   /* bar colours, positions and size are those of the bars inside the companyID logo image */
   const cols=['#fb8b16','#3e7ebf','#e95146','#96ba86'];
   const FX=[.262,.39,.508,.636],FW=.108,FT=.012,FH=.955;
   /* [delay, duration] of each bar's shrink, bar 0 is the left-most */
-  const SHR=[[.42,.84],[.28,.72],[.14,.6],[0,.48]];
-  const T_FILL=1.9,T_SHR=2.0,T_POP0=3.3,T_POP1=3.62,T_TYPE=3.55,T_STEP=.075,T_END=4.5;
+  const SHR=[[.45,.62],[.3,.56],[.15,.5],[0,.44]];
+  const T_FILL=1.9,T_SHR=2.0,T_G0=3.07,T_G1=3.5,T_POP0=3.5,T_POP1=3.82,T_TYPE=3.78,T_STEP=.075,T_END=4.65;
   document.body.classList.add('intro','lock');
   const ov=document.createElement('div');
   ov.id='intro';
@@ -373,10 +373,12 @@ CID.intro=function(done){
     bars.forEach((b,i)=>{
       const st=i*.28,k=ease(clamp((t-st)/(T_FILL-st)));
       const sx=w/2-tot/2+i*(bw+gap),sh=h*k;
-      const m=io(clamp((t-T_SHR-SHR[i][0])/SHR[i][1]));
+      const m=io(clamp((t-T_SHR-SHR[i][0])/SHR[i][1]));   /* shrink, inside its own lane */
+      const g=io(clamp((t-T_G0)/(T_G1-T_G0)));             /* all together onto the logo */
       const lx=L.left+FX[i]*S,lw=FW*S,ly=lt+FT*S,lh=FH*S;
-      b.style.left=(sx+(lx-sx)*m)+'px';
-      b.style.width=(bw+(lw-bw)*m)+'px';
+      const cx=(sx+bw/2)+((lx+lw/2)-(sx+bw/2))*g,wb=bw+(lw-bw)*m;
+      b.style.left=(cx-wb/2)+'px';
+      b.style.width=wb+'px';
       b.style.top=(ly*m)+'px';
       b.style.height=(sh+(lh-sh)*m)+'px';
       b.style.borderRadius=(.03*S*m)+'px';
@@ -582,9 +584,12 @@ CID.innerPage=function(key){
    .hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(46px,5.6vw,98px);line-height:1.02;letter-spacing:-.03em}
    .hero h1 .ln{display:block}
    .hero p{margin-top:28px;font-size:18px;line-height:1.6;max-width:30vw}
+   .hero .dim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,.22) 55%,rgba(0,0,0,.12) 100%);pointer-events:none}
    .areas{position:relative;height:130vh;overflow:hidden;background:var(--bg)}
-   .areas h3{position:absolute;left:7vw;top:50%;transform:translateY(-50%);font-family:var(--serif);font-weight:400;font-size:clamp(34px,3.6vw,60px);line-height:1.08;letter-spacing:-.02em;max-width:24vw;z-index:12}
-   .areas .sky{position:absolute;left:0;right:0;top:0;height:100vh;will-change:transform}
+   .areas .sky{position:absolute;left:0;right:0;top:0;height:100vh;display:flex;align-items:center;justify-content:center;will-change:transform}
+   .areas h3{font-family:var(--serif);font-weight:400;font-size:clamp(34px,4.4vw,74px);line-height:1.1;letter-spacing:-.02em;text-align:center}
+   .areas h3 .ln{display:block}
+   #flyLayer{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden}
    .endsec{padding:14vh 7vw 18vh;background:var(--bg)}
    .endsec h2{font-family:var(--serif);font-weight:400;font-size:clamp(46px,6vw,104px);line-height:1;letter-spacing:-.03em}
    .endsec .row{margin-top:5vh;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
@@ -597,11 +602,12 @@ CID.innerPage=function(key){
   <section class="hero"><div class="hin">
     <div class="photo"><div class="art" style="background:${P.art}">${CID.SIL[key]}</div><img alt="" src="${P.photo}"><div class="vig"></div></div>
     <div class="light" style="background:radial-gradient(ellipse 70% 60% at ${P.mirror?'100%':'0%'} 0%,${P.col}38,transparent 70%)"></div>
+    <div class="dim"></div>
     <div class="copy">${P.logo?`<img class="plogo rv" src="${P.logo}" alt="${P.name}">`:''}
       <h1>${P.lines.map((l,i)=>`<span class="ln rv d${i}">${l}</span>`).join('')}</h1>
       <p class="rv d3">${P.sub}</p></div>
   </div></section>
-  ${sort?`<section class="areas"><div class="sky"><h3 class="rv">Seven areas, <em>one record.</em></h3></div></section>`:''}
+  ${sort?`<section class="areas"><div class="sky"><h3 class="rv"><span class="ln">Seven areas,</span><span class="ln"><em>one record.</em></span></h3></div></section>`:''}
   ${CID.blocksHTML(key)}
   <section class="endsec">
     <h2 class="rv">Want it in <em>your</em> business?</h2>
@@ -628,11 +634,18 @@ CID.innerPage=function(key){
   document.fonts&&document.fonts.ready.then(size);
   addEventListener('load',size);
 
-  const hin=$('.hero .hin',main),hero=$('.hero',main);
-  const ar=$('.areas',main),sky=ar&&$('.sky',ar),fly=ar&&CID.flyIcons(sky,96);
+  const hin=$('.hero .hin',main),hcopy=$('.hero .copy',main);
+  const ar=$('.areas',main),sky=ar&&$('.sky',ar);
+  /* sortID: the seven icons fly on a layer above everything, over the hero photo as it leaves */
+  let fly=null,flyLayer=null;
+  if(ar){
+    flyLayer=document.createElement('div');flyLayer.id='flyLayer';
+    document.body.appendChild(flyLayer);
+    fly=CID.flyIcons(flyLayer,96);
+  }
   const bl=[...main.querySelectorAll('.blk')].map(sec=>{
     const [pa,pb]=sec.querySelectorAll('.pl'),[ta,tb]=sec.querySelectorAll('.tp');
-    return {sec,stg:$('.stg',sec),pa,pb,ta,tb};
+    return {sec,stg:$('.stg',sec),pa,pb,ta,tb,ph:$('.bph',sec),tx:$('.btx',sec)};
   });
   let cur=scrollY;
   (function loop(){
@@ -640,15 +653,17 @@ CID.innerPage=function(key){
     cur+=(scrollY-cur)*.085;
     if(Math.abs(scrollY-cur)<.2)cur=scrollY;
     main.style.transform=`translate3d(0,${-cur}px,0)`;
-    /* the hero drifts up at half speed while the next section covers it */
-    hin.style.transform=`translate3d(0,${Math.min(cur,vh)*.5}px,0)`;
-    /* sortID: the seven icons fly up through the areas section, the sky stays on screen while it passes */
+    /* the hero photo drifts up at half speed, its words a little faster, while the next section covers it */
+    const hc=Math.min(cur,vh);
+    hin.style.transform=`translate3d(0,${hc*.5}px,0)`;
+    hcopy.style.transform=`translate3d(0,${-hc*.22}px,0)`;
     if(ar){
+      /* the icons start with the first scroll, over the hero, and are gone soon after the title is centred */
+      const k=cur/vh*.95;
+      flyLayer.style.display=k<2.4?'block':'none';
+      if(k<2.4)fly(k);
       const top=ar.offsetTop,H=ar.offsetHeight,rel=cur-top;
-      if(rel>-vh&&rel<H){
-        sky.style.transform=`translate3d(0,${clamp(rel,0,H-vh)}px,0)`;
-        fly(.35+(rel+vh)/(H+vh)*1.05);
-      }
+      if(rel>-vh&&rel<H)sky.style.transform=`translate3d(0,${clamp(rel,0,H-vh)}px,0)`;
     }
     bl.forEach(b=>{
       const top=b.sec.offsetTop,H=b.sec.offsetHeight,rel=cur-top;
@@ -656,6 +671,9 @@ CID.innerPage=function(key){
       /* pinned while it plays, then it slides away at half speed under the next block */
       const pin=clamp(rel,0,H-vh),out=Math.max(0,rel-(H-vh));
       b.stg.style.transform=`translate3d(0,${pin+out*.5}px,0)`;
+      /* inside the leaving stage the photo and the words move at their own speeds */
+      b.ph.style.transform=`translate3d(0,${-out*.12}px,0)`;
+      b.tx.style.transform=`translate3d(0,${-out*.3}px,0)`;
       const p=clamp(rel/(H-vh)),t=seg(p,.34,.64);
       b.pb.style.clipPath=`inset(${(1-t)*100}% 0 0 0)`;
       b.pb.firstElementChild.style.transform=`translateY(${(1-t)*-9}%)`;
