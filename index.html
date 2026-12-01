@@ -11,7 +11,7 @@
 <link rel="preload" as="image" href="assets/arc-inner.webp">
 <link rel="preload" as="image" href="assets/arc-middle.webp">
 <link rel="preload" as="image" href="assets/arc-outer.webp">
-<link rel="stylesheet" href="site.css?v=9">
+<link rel="stylesheet" href="site.css?v=10">
 <style>
 /* the page scrolls smoothly: the world is a fixed layer moved by an eased copy of the scroll position,
    and each stage is pinned by hand (sticky does not work inside a moved layer) */
@@ -114,7 +114,8 @@ html,body{background:#000}
 .chs .dlab span{display:block;margin-top:8px;font-size:19px;font-weight:500}
 .chs .dev{position:absolute;z-index:6;opacity:0;will-change:transform,opacity}
 .chs .dev.ph{height:66vh;width:auto;top:17vh;border-radius:8%/3.7%;box-shadow:0 30px 80px rgba(0,0,0,.6)}
-.chs .dev.wb{width:50vw;height:auto;top:50%;filter:drop-shadow(0 24px 60px rgba(0,0,0,.55))}
+.chs .dev.wb{width:50vw;height:auto;top:50%;border-radius:10px;filter:drop-shadow(0 24px 60px rgba(0,0,0,.55))}
+.chs .cl.wb img{border-radius:8px}
 .chs .tx{position:absolute;top:26vh;width:34vw;z-index:6}
 .chs .tx p{margin-top:26px;font-size:19px;line-height:1.6;color:rgba(236,232,225,.88);opacity:0;will-change:opacity,transform}
 .chs .atx{position:absolute;left:7vw;top:24vh;width:34vw;z-index:2}
@@ -125,7 +126,7 @@ html,body{background:#000}
 <body>
 <main id="world"></main>
 <img id="me" src="photos/ufuk.png" alt="Ufuk Karakus">
-<script src="site.js?v=9"></script>
+<script src="site.js?v=10"></script>
 <script>
 const {clamp,sm,seg,lerp,$,PRODUCTS,ORDER}=CID;
 CID.grain();
@@ -237,43 +238,6 @@ addScene(3.4,(sc,st)=>{
   };
 },{name:'Tools'});
 
-/* ---------- 2-5. product scenes ---------- */
-/* five small photos per scene: the product's own photos, each of a different kind
-   (new ones from docs/06-FOTOGRAF-PROMPTLARI.md replace these as they arrive) */
-const SETS={
-  kus:  {bg:'bg-kus',  sm:['in-kus-4','in-kus-7','in-kus-10','in-kus-2','in-kus-5']},
-  sort: {bg:'bg-sort', sm:['in-sort-4','in-sort-2','in-sort-5','in-sort-3','in-sort-1']},
-  relay:{bg:'bg-relay',sm:['in-relay-1','in-relay-3','in-relay-5','in-relay-6','in-relay-2']},
-  tip:  {bg:'bg-tip',  sm:['in-tip-6','in-tip-2','in-tip-4','in-tip-1','in-tip-5']}
-};
-/* resting place of the five small photos: x vw, y vh (from the centre), width vw, aspect (w/h), tilt */
-const REST={
-  kus:  [[-27,-17,28,1.2,-3],[31,-22,20,.8,4],[1,26,30,1.25,2],[-33,23,24,1.4,5],[31,18,26,1.4,-4]],
-  relay:[[-15,-23,27,1.25,-3],[31,-15,22,.8,4],[-31,13,24,1.4,6],[3,27,29,1.2,-2],[35,24,23,1.4,5]],
-  tip:  [[-32,-20,22,.8,-5],[24,-24,29,1.25,4],[34,10,21,.8,-3],[-9,24,28,1.4,6],[-34,24,24,1.2,-2]]
-};
-const hOf=r=>r[2]*1.7778/r[3];   /* tile height in vh from its width in vw and aspect */
-/* the side each tile flies in from (it leaves through the opposite side); never all from one side */
-const FROM={
-  kus:  [[-1,-.2],[.25,-1],[-.15,1],[1,.1],[-1,.85]],
-  relay:[[-.3,-1],[1,-.35],[-1,.2],[.2,1],[1,.8]],
-  tip:  [[-1,-.4],[.35,-1],[1,.15],[-.25,1],[-1,.6]]
-};
-/* sideways bend of each tile's path, in vw/vh */
-const BEND={kus:[[0,-4],[4,0],[-4,0],[0,4],[3,3]],relay:[[4,0],[0,-4],[0,4],[-4,0],[-3,3]],tip:[[0,4],[-4,0],[0,-4],[4,0],[3,-3]]};
-/* starting offsets of the phone and desktop screens */
-const PH_IN={kus:[0,-75],sort:[0,75],relay:[8,-75],tip:[-8,75]};
-const DK_IN={kus:[-52,10],sort:[52,14],relay:[-46,16],tip:[50,8]};
-const outEase=t=>1-Math.pow(1-t,3),inEase=t=>t*t;
-
-/* a point outside the screen, reached from (x,y) by moving along (dx,dy); w,h are the tile's size */
-function offscreen(x,y,dx,dy,w,h){
-  const n=Math.hypot(dx,dy)||1;dx/=n;dy/=n;
-  let k=0;
-  while(Math.abs(x+dx*k)<50+w/2+3&&Math.abs(y+dy*k)<50+h/2+3&&k<400)k+=2;
-  return [x+dx*k,y+dy*k];
-}
-
 /* ---------- chapter template, KUS first (docs/07-REVIZYON-3-PLAN.md B4) ----------
    1 collage: three photos of different sizes, the phone and the desk version arrive with the scroll, each at its own speed
    2 one of the photos grows until it is the whole screen; the logo and one sentence sit on it
@@ -281,8 +245,11 @@ function offscreen(x,y,dx,dy,w,h){
    4 words on the left, then the phone moves left and new words take the right
    5 ambience: four small photos and one sentence, then the way into the product's own page */
 const kusMk=lines=>lines.map(l=>`<span class="mk"><span>${l}</span></span>`).join('');
-const CH_KUS={
+const CH={};
+CH.kus={
   ground:[24,21,15],
+  head:['Your shifts, your hours,','your <em>team.</em>'],
+  devs:[['kus-home','ph'],['kus-web','wb'],['kus-alarm','ph'],['kus-holiday','ph']],
   /* collage: left vw, top vh, width vw, aspect w/h, speed; hero is the one that grows */
   col:[
     {img:'photos/kus-a1.jpg',l:7,t:19,w:30,ar:1.5,sp:1},
@@ -307,8 +274,68 @@ const CH_KUS={
   achips:[[50,46,12,'#d8cdb8',1.1],[74,14,9,'#7d7262',.9],[93,62,15,'#4a4436',1.3],[33,80,10,'#a69a82',1]],
   line:['Less paper on the wall.','Fewer questions at the','start of a shift.']
 };
+/* the same collage for the products with a desk view; sortID has none yet, so a second phone takes its place */
+const COL=(k,fifth)=>[
+  {img:`photos/${k}-a1.jpg`,l:7,t:19,w:30,ar:1.5,sp:1},
+  {img:`photos/${k}-hero.jpg`,l:51,t:13,w:25,ar:1.7778,sp:.72,hero:true},
+  {img:`photos/${k}-a2.jpg`,l:81,t:44,w:11,ar:.8,sp:1.32},
+  {img:`assets/screens/${k}-${fifth[0]}.webp`,l:41,t:47,w:10.5,ar:.462,sp:1.14,cls:'shot ph'},
+  fifth[1]==='wb'?{img:`assets/screens/${k}-${fifth[2]}.webp`,l:13,t:63,w:25,ar:1.6,sp:.88,cls:'shot wb'}
+                 :{img:`assets/screens/${k}-${fifth[2]}.webp`,l:24,t:55,w:9,ar:.462,sp:.88,cls:'shot ph'}
+];
+const AMB=k=>[
+  {img:`photos/${k}-a3.jpg`,l:56,t:17,w:16,ar:1,sp:1},
+  {img:`photos/${k}-d1.jpg`,l:79,t:39,w:12,ar:.8,sp:1.3},
+  {img:`photos/${k}-d2.jpg`,l:39,t:57,w:20,ar:1.5,sp:.85},
+  {img:`photos/${k}-d3.jpg`,l:63,t:64,w:14,ar:1.2,sp:1.15}
+];
+const CHIPS=c=>[[44,22,14,c[0],1.2],[39,40,9,c[1],.9],[80,23,18,c[2],1.05],[62,66,11,c[0],1.4],[29,58,8,c[3],.8],[91,74,13,c[2],1.1],[5,52,10,c[1],1.25]];
+const ACHIPS=c=>[[50,46,12,c[0],1.1],[74,14,9,c[1],.9],[93,62,15,c[2],1.3],[33,80,10,c[3],1]];
+CH.sort={
+  ground:[17,18,30],mirror:true,
+  head:['Every recurring job,','on time and on <em>record.</em>'],
+  col:COL('sort',['home','ph','detail']),
+  chips:CHIPS(['#8f9aea','#5a6199','#363b62','#b7bdf2']),
+  devs:[['sort-home','ph'],['sort-detail','ph'],['sort-all','ph'],['sort-how','ph']],
+  steps:['What is due, and what is late','One job, open','Every job, in one list'],
+  t1:['A ready list','on day one.'],
+  p1:'Pick your type of business and 49 recurring jobs arrive across seven areas: fire safety, electrical, cleaning, equipment and more. Each one knows how often it falls due.',
+  t2:['Closed with','the certificate.'],
+  p2:'A legal job stays open until its certificate is attached. Every provider keeps a track record of estimate against actual, and jobs belong to a role, so nothing leaves when someone does.',
+  amb:AMB('sort'),achips:ACHIPS(['#8f9aea','#5a6199','#363b62','#b7bdf2']),
+  line:['Nothing forgotten.','Nothing skipped.','Nothing lost when','someone leaves.']
+};
+CH.relay={
+  ground:[12,24,25],
+  head:['What was done.','Where we left <em>off.</em>'],
+  col:COL('relay',['rooms','wb','web']),
+  chips:CHIPS(['#4db3a8','#2f6f69','#1f4744','#F2870D']),
+  devs:[['relay-rooms','ph'],['relay-web','wb'],['relay-handover','ph'],['relay-takeover','ph']],
+  steps:['Today’s rooms, one by one','The handover, on the desk','Relay: hand over in two parts'],
+  t1:['The next shift starts','where you stopped.'],
+  p1:'At the end of a shift, Relay asks two things: what was done today and where you left off. The next person opens it first and confirms on the spot: left as told, or not.',
+  t2:['Proof without','paperwork.'],
+  p2:'Ticks and photos carry the time they were taken. Incidents and alarms go into a log nobody can edit, and the manager downloads the handover as a PDF when a client asks.',
+  amb:AMB('relay'),achips:ACHIPS(['#4db3a8','#2f6f69','#477FB8','#8fd3cb']),
+  line:['Cleaning, security,','housekeeping, reception','and the shop floor.']
+};
+CH.tip={
+  ground:[12,20,16],mirror:true,
+  head:['Every euro of the tip pool,','on the <em>record.</em>'],
+  col:COL('tip',['home','wb','web']),
+  chips:CHIPS(['#C8A483','#7a6a52','#2c3a31','#E4C49C']),
+  devs:[['tip-home','ph'],['tip-web','wb'],['tip-chart','ph'],['tip-notice','ph']],
+  steps:['Your share, on payout day','The split, on the desk','Every period, side by side'],
+  t1:['Shared','to the cent.'],
+  p1:'Till, tip box and card tips go in with their slips. Split equally, by group or with multipliers, and the payout always adds up exactly to the pool.',
+  t2:['Each person sees','their own share.'],
+  p2:'On payout day every team member gets their amount, their percentage and a written notice. Published figures are frozen; a correction opens a new version with its reason.',
+  amb:AMB('tip'),achips:ACHIPS(['#C8A483','#7a6a52','#4b5a4f','#E4C49C']),
+  line:['Built around','Ireland’s 2022','tips Act.']
+};
 function chapterScene(key,D){
   const P=PRODUCTS[key];
+  if(D.mirror){D.col=D.col.map(c=>({...c,l:100-c.l-c.w}));D.chips=D.chips.map(c=>[100-c[0],...c.slice(1)])}
   addScene(13,(sc,st)=>{
     st.classList.add('chs');
     const chip=c=>`<i class="chip" style="left:${c[0]}vw;top:${c[1]}vh;width:${c[2]}px;height:${c[2]}px;background:${c[3]}"></i>`;
@@ -318,13 +345,10 @@ function chapterScene(key,D){
       <div class="amset">${D.achips.map(chip).join('')}${D.amb.map(c=>`<div class="am" style="left:${c.l}vw;top:${c.t}vh;width:${c.w}vw;aspect-ratio:${c.ar}"><img alt="" src="${c.img}"></div>`).join('')}
         <div class="atx"><h2>${kusMk(D.line)}</h2><a class="btn ex" href="${P.href}"><img src="${P.logo}" alt="">Explore ${P.name} <span aria-hidden="true">↗</span></a></div></div>
       <div class="hero"><img alt="" src="${D.col.find(c=>c.hero).img}"><div class="dim"></div></div><div class="shade"></div>
-      <div class="hcopy"><img class="hlogo" src="${P.logo}" alt="${P.name}"><h2>${kusMk(['Your shifts, your hours,','your <em>team.</em>'])}</h2></div>
+      <div class="hcopy"><img class="hlogo" src="${P.logo}" alt="${P.name}"><h2>${kusMk(D.head)}</h2></div>
       <svg class="dial" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="none" stroke="rgba(236,232,225,.16)" stroke-width=".6"/><circle class="arc" cx="50" cy="50" r="49" fill="none" stroke="rgba(236,232,225,.62)" stroke-width="1" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 50 50)"/><circle class="dot" r="1.6" fill="#ece8e1"/></svg>
       <div class="dlab"><b></b><span></span></div>
-      <img class="dev ph" alt="" src="assets/screens/kus-home.webp">
-      <img class="dev wb" alt="" src="assets/screens/kus-web.webp">
-      <img class="dev ph" alt="" src="assets/screens/kus-alarm.webp">
-      <img class="dev ph" alt="" src="assets/screens/kus-holiday.webp">
+      ${D.devs.map(([n,k])=>`<img class="dev ${k}" alt="" src="assets/screens/${n}.webp">`).join('')}
       <div class="tx" style="left:7vw"><h2>${kusMk(D.t1)}</h2><p>${D.p1}</p></div>
       <div class="tx" style="left:57vw"><h2>${kusMk(D.t2)}</h2><p>${D.p2}</p></div>`;
     const cls=[...st.querySelectorAll(':scope>.cl')],chips=[...st.querySelectorAll(':scope>.chip')];
@@ -400,9 +424,10 @@ function chapterScene(key,D){
         const [a,b]=win[i];
         const vin=sm(seg(t,a,a+.3)),vout=sm(seg(t,b-.05,b+.25));
         let x;
-        if(i===1){x=40}else if(i===3){x=lerp(64,22,sm(seg(t,T2-.1,T2+.35)))}else{x=62}
+        const wb=el.classList.contains('wb');
+        if(i===3){x=lerp(64,22,sm(seg(t,T2-.1,T2+.35)))}else{x=wb?40:62}
         el.style.left=x+'vw';
-        if(i===1)el.style.marginTop=(-.5*el.offsetHeight)+'px';
+        if(wb)el.style.marginTop=(-.5*el.offsetHeight)+'px';
         el.style.opacity=(vin*(1-vout)).toFixed(3);
         el.style.transform=`translate3d(0,${((1-vin)*7-vout*7).toFixed(2)}vh,0)`;
         el.style.visibility=vin>0&&vout<1?'visible':'hidden';
@@ -446,136 +471,7 @@ function chapterScene(key,D){
 }
 
 ORDER.forEach(key=>{
-  if(key==='kus'){chapterScene('kus',CH_KUS);return}
-  const P=PRODUCTS[key],m=P.mirror,sgn=m?-1:1,CHAIN=key==='sort';
-  addScene(CHAIN?8:7,(sc,st)=>{
-    const side=m?'right':'left';
-    st.innerHTML=`
-    <div class="photo"><div class="art" style="background:${P.art}">${CID.SIL[key]}</div><img alt="" src="photos/${SETS[key].bg}.jpg"><div class="vig"></div><div class="tint" style="background:color-mix(in srgb,${P.col} 32%,#777)"></div></div>
-    <div class="light" style="background:radial-gradient(ellipse 70% 60% at ${m?'100%':'0%'} 0%,${P.col}38,transparent 70%)"></div>
-    ${SETS[key].sm.map(n=>`<div class="tile"><img alt="" src="photos/${n}.jpg"></div>`).join('')}
-    <div class="copy" style="${side}:6vw;--pc:${CID.PC[key]}">${P.logo?`<img class="plogo${P.wide?' wide':''}" src="${P.logo}" alt="${P.name}">`:''}
-      <h2>${P.lines.map(l=>`<span class="ln">${l}</span>`).join('')}</h2><p>${P.sub}</p></div>
-    <div class="ringbox" style="left:calc(${m?48:52}vw - 29vh);top:21vh;width:58vh;height:58vh"></div>
-    <div class="scr dk" style="${m?'left':'right'}:1vw;bottom:9vh;width:38vw;height:40vh">${CID.deskScreen(...P.desk)}</div>
-    <div class="scr ph" style="${m?'left':'right'}:20vw;top:7vh;width:11vw;height:38vh">${CID.phoneScreen(...P.ph)}</div>`;
-
-    const photo=$('.photo',st),art=$('.art',st),img=$('.photo img',st),light=$('.light',st),tint=$('.tint',st);
-    const tiles=[...st.querySelectorAll('.tile')],timgs=tiles.map(t=>$('img',t));
-    const copy=$('.copy',st),lns=[...st.querySelectorAll('.copy .ln')],sub=$('.copy p',st),plogo=$('.copy .plogo',st);
-    const dk=$('.scr.dk',st),ph=$('.scr.ph',st),rb=$('.ringbox',st);
-    const upd=CID.mountRing(rb,P.ring);
-    const dkIn=DK_IN[key],phIn=PH_IN[key];
-    /* every tile photo is a little larger than its frame, so what it shows can drift as it moves */
-    timgs.forEach(im=>{im.style.inset='-9%';im.style.width='118%';im.style.height='118%'});
-    const inner=(i,x,y)=>{timgs[i].style.transform=`translate(${(-x*.07).toFixed(2)}vw,${(-y*.07).toFixed(2)}vh)`};
-
-    /* timeline in viewports: the photo opens O0→O1; the ring comes in while it is about 80% open,
-       the screens when the ring is a quarter drawn, the words last */
-    const O0=CHAIN?2.7:1.6,O1=O0+1,R0=O0+.62,R1=R0+2.9,S0=R0+.25*(R1-R0),X0=S0+.78;
-
-    let tileUpdate;
-    if(CHAIN){
-      /* sortID: wide photos on a loose diagonal, each one roughly below and to the left of the one before,
-         with clear space between them. The view travels down the string; nothing scales */
-      const W=[33,29,35,30,28],GX=[4,7,3,6],GY=[5,3,7,4],JX=[0,2,-2,3,-1];
-      const pos=[];
-      W.forEach((w,i)=>{
-        const h=w*1.7778/1.5;
-        if(!i){pos.push({x:0,y:0,w,h});return}
-        const q=pos[i-1];
-        pos.push({x:q.x-q.w/2-w/2-GX[i-1]+JX[i],y:q.y+q.h/2+h/2+GY[i-1],w,h});
-      });
-      tiles.forEach((t,i)=>{
-        const q=pos[i];
-        t.style.width=q.w+'vw';t.style.height=q.h+'vh';
-        t.style.marginLeft=(-q.w/2)+'vw';t.style.marginTop=(-q.h/2)+'vh';
-        t.style.opacity=1;
-      });
-      const txt=document.createElement('p');
-      txt.className='chaintxt gp';
-      txt.textContent='Every recurring check, certificate and supplier visit sits in one calendar, so none of it depends on someone remembering.';
-      st.appendChild(txt);
-      tileUpdate=t=>{
-        /* f: which photo the view is centred on; at the end the last one settles right of centre, clear of the sentence */
-        const f=lerp(-.8,4,clamp((t+.7)/3.4))+.3*clamp((t-2.7)/1.2);
-        const i0=clamp(Math.floor(f),0,3),fr=f-i0;
-        const a=pos[i0],b=pos[i0+1];
-        let cx=a.x+(b.x-a.x)*fr,cy=a.y+(b.y-a.y)*fr;
-        cx-=18*seg(f,2.2,3.4);
-        tiles.forEach((tl,i)=>{
-          const q=pos[i],x=q.x-cx,y=q.y-cy;
-          tl.style.transform=`translate(${x}vw,${y}vh)`;
-          inner(i,x,y);
-        });
-        txt.style.opacity=seg(f,2.9,3.4)*(1-seg(t,O0,O0+.3));
-      };
-    }else{
-      const rest=REST[key],from=FROM[key],bend=BEND[key];
-      const geo=rest.map((r,i)=>{
-        const h=hOf(r),[dx,dy]=from[i];
-        return {r,h,a:offscreen(r[0],r[1],dx,dy,r[2],h),dx,dy};
-      });
-      tiles.forEach((t,i)=>{
-        const {r,h}=geo[i];
-        t.style.width=r[2]+'vw';t.style.height=h+'vh';
-        t.style.marginLeft=(-r[2]/2)+'vw';t.style.marginTop=(-h/2)+'vh';
-      });
-      tileUpdate=t=>{
-        /* arrive one after another from outside the screen, on different sides; then, one by one and slowly,
-           they fade away around the growing photo while drifting on */
-        tiles.forEach((tl,i)=>{
-          const {r,a,dx,dy}=geo[i],k=clamp((t+.7-i*.27)/.85),e=outEase(k),bn=Math.sin(Math.PI*e);
-          const drift=Math.max(0,t-(-.7+i*.27+.85));
-          const n=Math.hypot(dx,dy);
-          const x=lerp(a[0],r[0],e)+bend[i][0]*bn-dx/n*drift*2.2;
-          const y=lerp(a[1],r[1],e)+bend[i][1]*bn-dy/n*drift*2.2;
-          const fade=seg(t,O0-.2+i*.08,O0+.15+i*.08);
-          const rot=lerp(r[4]+(i%2?-12:12),r[4],e)+drift*(i%2?-1.2:1.2);
-          tl.style.opacity=k>0?(1-fade).toFixed(3):0;
-          tl.style.transform=`translate(${x}vw,${y}vh) rotate(${rot}deg)`;
-          inner(i,x,y);
-        });
-      };
-    }
-
-    sc.update=t=>{
-      tileUpdate(t);
-      /* while the next scene slides over this one, every layer leaves at its own speed */
-      const c=clamp(t-(sc.h-2));
-      /* the one background photo opens from the centre; only its content parallaxes */
-      const e=seg(t,O0,O1),ins=lerp(50,0,e);
-      photo.style.clipPath=`inset(${ins}% ${ins}% ${ins}% ${ins}%)`;
-      photo.style.transform=`translateY(${-c*6}vh)`;
-      const par=lerp(3,-3,clamp((t+1)/sc.h));
-      art.style.transform=`translateY(${par}%)`;
-      img.style.opacity=1;
-      img.style.transform=`translateY(${par}%)`;
-      light.style.opacity=seg(t,O0+.4,O1+.2);
-
-      /* the ring draws as you scroll; from its half to 80% the photo darkens under the product's colour */
-      const rp=clamp((t-R0)/(R1-R0));
-      rb.style.opacity=seg(t,R0-.08,R0+.12);
-      rb.style.transform=`translateY(${-c*15}vh)`;
-      upd(sm(rp));
-      tint.style.opacity=seg(rp,.5,.8);
-
-      /* screens arrive once the ring is a quarter drawn, then keep sliding at their own speed */
-      const sd=seg(t,S0,S0+.6),sp=seg(t,S0+.12,S0+.72),dr=Math.max(0,(t-(S0+.72))/2.2);
-      dk.style.transform=`translate(${(1-sd)*Math.abs(dkIn[0])*sgn+sgn*dr*2.4}vw,${(1-sd)*dkIn[1]-dr*3.5-c*24}vh) rotate(${sgn*(-1.4-(1-sd)*4)+sgn*dr*1.8}deg)`;
-      ph.style.transform=`translate(${(1-sp)*phIn[0]-sgn*dr*1.6}vw,${(1-sp)*phIn[1]-dr*2.6-c*34}vh) rotate(${sgn*(2+(1-sp)*5)-sgn*dr*2.4}deg)`;
-      dk.style.opacity=sd>0?1:0;
-      ph.style.opacity=sp>0?1:0;
-
-      /* the words come last; each line cuts in whole */
-      copy.style.transform=`translateY(${-c*20}vh)`;
-      plogo&&(plogo.style.opacity=t>=X0?1:0);
-      lns.forEach((l,i)=>{l.style.opacity=t>=X0+.1+i*.1?1:0});
-      const vs=seg(t,X0+.45,X0+.75);
-      sub.style.opacity=vs;
-      sub.style.transform=`translateY(${(1-vs)*2-c*6}vh)`;
-    };
-  },{name:P.name,key});
+  chapterScene(key,CH[key]);
 
   /* breath, between sortID and relayID (not counted in the dots) */
   if(key==='sort'){
