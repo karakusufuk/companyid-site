@@ -11,7 +11,7 @@
 <link rel="preload" as="image" href="assets/arc-inner.webp">
 <link rel="preload" as="image" href="assets/arc-middle.webp">
 <link rel="preload" as="image" href="assets/arc-outer.webp">
-<link rel="stylesheet" href="site.css?v=8">
+<link rel="stylesheet" href="site.css?v=9">
 <style>
 /* the page scrolls smoothly: the world is a fixed layer moved by an eased copy of the scroll position,
    and each stage is pinned by hand (sticky does not work inside a moved layer) */
@@ -76,12 +76,56 @@ html,body{background:#000}
 .end h2{font-family:var(--serif);font-weight:400;font-size:clamp(60px,9vw,160px);line-height:.95;letter-spacing:-.04em}
 .end .row{margin-top:5vh;display:flex;align-items:center;gap:18px}
 #me{position:fixed;right:6vw;bottom:0;height:66vh;width:auto;z-index:40;pointer-events:none;display:none;will-change:transform}
+
+/* text that opens line by line behind a mask */
+.mk{display:block;width:max-content;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.mk>span{display:block;will-change:transform;transform:translateY(110%)}
+
+/* tools: the four products under one roof */
+.tools{position:absolute;inset:0}
+.tools .eb{position:absolute;left:0;right:0;top:20vh;text-align:center;font-size:13px;letter-spacing:.22em;font-weight:600;color:rgba(236,232,225,.55);text-transform:uppercase}
+.tools h2{position:absolute;left:0;right:0;top:25vh;text-align:center;font-family:var(--serif);font-weight:400;font-size:clamp(38px,4.4vw,76px);line-height:1.04;letter-spacing:-.03em}
+.tools h2 .mk{margin:0 auto}
+.tools .col{position:absolute;top:52vh;width:17vw;margin-left:-8.5vw;text-align:center;will-change:transform,opacity}
+.tools .col img{display:block;margin:0 auto 18px;width:72px;height:72px;border-radius:22%;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.tools .col b{display:block;font-size:20px;font-weight:700;letter-spacing:.005em}
+.tools .col span{display:block;margin-top:10px;font-size:16px;line-height:1.5;color:rgba(236,232,225,.72)}
+#flyK{position:fixed;left:0;top:0;width:72px;height:72px;border-radius:22%;z-index:85;pointer-events:none;display:none;will-change:transform;transform-origin:0 0}
+
+/* chapter template (KUS first): collage → one photo grows → dial steps → words → ambience → explore */
+.chs .cl,.chs .am{position:absolute;overflow:hidden;will-change:transform;background:#1b1914}
+.chs .cl img,.chs .am img{position:absolute;left:0;top:-6%;width:100%;height:112%;object-fit:cover;will-change:transform}
+.chs .cl.shot{background:none;overflow:visible}
+.chs .cl.shot img{position:static;width:100%;height:auto;top:0}
+.chs .cl.ph img{border-radius:8%/3.7%;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.chs .cl.wb img{filter:drop-shadow(0 18px 40px rgba(0,0,0,.45))}
+.chs .chip{position:absolute;will-change:transform}
+.chs .hero{position:absolute;overflow:hidden;z-index:3;will-change:left,top,width,height}
+.chs .hero img{position:absolute;left:0;top:-5%;width:100%;height:110%;object-fit:cover;will-change:transform}
+.chs .hero .dim{position:absolute;inset:0;background:#000;opacity:0}
+.chs .hcopy{position:absolute;left:7vw;top:22vh;z-index:5;max-width:44vw}
+.chs .hcopy .hlogo{display:block;width:64px;height:64px;border-radius:22%;margin-bottom:26px;opacity:0;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.chs .mk>span{white-space:nowrap}
+.chs .shade{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.25) 38%,transparent 62%)}
+.chs h2{font-family:var(--serif);font-weight:400;font-size:clamp(36px,3.6vw,64px);line-height:1.06;letter-spacing:-.025em}
+.chs .dial{position:absolute;left:10vw;top:50%;width:32vh;height:32vh;margin-top:-16vh;z-index:5;overflow:visible;opacity:0}
+.chs .dlab{position:absolute;left:10vw;top:50%;width:32vh;margin-top:-1.6em;z-index:5;text-align:center;opacity:0}
+.chs .dlab b{display:block;font-size:13px;letter-spacing:.2em;font-weight:600;color:rgba(236,232,225,.6);font-variant-numeric:tabular-nums}
+.chs .dlab span{display:block;margin-top:8px;font-size:19px;font-weight:500}
+.chs .dev{position:absolute;z-index:6;opacity:0;will-change:transform,opacity}
+.chs .dev.ph{height:66vh;width:auto;top:17vh;border-radius:8%/3.7%;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.chs .dev.wb{width:50vw;height:auto;top:50%;filter:drop-shadow(0 24px 60px rgba(0,0,0,.55))}
+.chs .tx{position:absolute;top:26vh;width:34vw;z-index:6}
+.chs .tx p{margin-top:26px;font-size:19px;line-height:1.6;color:rgba(236,232,225,.88);opacity:0;will-change:opacity,transform}
+.chs .atx{position:absolute;left:7vw;top:24vh;width:34vw;z-index:2}
+.chs .atx .ex{margin-top:5vh;opacity:0;gap:12px}
+.chs .atx .ex img{width:28px;height:28px;border-radius:22%}
 </style>
 </head>
 <body>
 <main id="world"></main>
 <img id="me" src="photos/ufuk.png" alt="Ufuk Karakus">
-<script src="site.js?v=8"></script>
+<script src="site.js?v=9"></script>
 <script>
 const {clamp,sm,seg,lerp,$,PRODUCTS,ORDER}=CID;
 CID.grain();
@@ -111,7 +155,7 @@ function addScene(h,build,opts={}){
 /* ---------- 1. banner ----------
    the window grows a little; on each scroll one line cuts in at the centre while the last one
    slides out to the left, stretched and skewed. Then the window keeps rising while the next scene covers it */
-addScene(4.2,(sc,st)=>{
+addScene(6.4,(sc,st)=>{
   st.innerHTML=`<div class="bn" id="bn"><div id="bslot"><div></div></div>
     <div class="bt"><div class="ln">Run the shift.</div><div class="ln">Keep the <em>record.</em></div><div class="ln">Get your time back.</div></div></div>`;
   const lns=[...st.querySelectorAll('.ln')],slot=$('#bslot',st);
@@ -126,25 +170,72 @@ addScene(4.2,(sc,st)=>{
   document.fonts&&document.fonts.ready.then(fit);
   fit();
   addEventListener('resize',fit);
-  const IN=[.12,.72,1.32];   /* when each line comes in, in viewports of scroll */
+  /* each line has about one and a half viewports of scroll to itself: it rises in, holds, then lifts away
+     and fades before the next one rises. Slowness comes from distance, never from holding the scroll */
+  const IN=[.2,1.6,3.0],HOLD=.95;
   const bt=$('.bt',st);
   sc.update=t=>{
-    /* after the last line the words and the window rise at different speeds; the next scene cuts them while they move */
-    const up=Math.max(0,t-1.85);
-    slot.style.transform=`translate(-50%,-50%) translateY(${-up*28}vh) scale(${1+.2*seg(t,0,1.7)})`;
-    bt.style.transform=`translateY(${-up*66}vh)`;
-    /* the words are gone before they reach the logo band at the top */
-    bt.style.opacity=1-seg(up,.22,.52);
+    /* after the last line the window rises; the next scene cuts it while it moves */
+    const up=Math.max(0,t-4.3);
+    slot.style.transform=`translate(-50%,-50%) translateY(${-up*26}vh) scale(${1+.16*seg(t,0,4)})`;
     lns.forEach((l,i)=>{
-      /* the old line is already sliding away before the new one cuts in, so they never sit on each other */
-      const a=seg(t,IN[i]+(i?.07:0),IN[i]+(i?.32:.25)),o=i<2?seg(t,IN[i+1]-.03,IN[i+1]+.2):0;
+      const a=seg(t,IN[i],IN[i]+.45),o=i<2?seg(t,IN[i]+HOLD,IN[i]+HOLD+.4):seg(up,0,.35);
       l.style.visibility=a>0&&o<1?'visible':'hidden';
-      l.style.opacity=a*(1-o);
-      l.style.filter=`blur(${((1-a)*10+o*7).toFixed(2)}px)`;
-      l.style.transform=`translate(-50%,-50%) translateX(${-o*58}vw) skewX(${-o*24}deg) scaleX(${1+o*.4}) scale(${.94+.06*a})`;
+      l.style.opacity=sm(a)*(1-o);
+      l.style.clipPath=`inset(0 0 ${((1-sm(a))*100).toFixed(1)}% 0)`;
+      l.style.transform=`translate(-50%,-50%) translateY(${((1-sm(a))*6-sm(o)*7).toFixed(2)}vh)`;
     });
   };
 },{name:'Intro'});
+
+/* ---------- 1b. tools: companyID is the roof, the four products sit under it ----------
+   the columns rise in one after another; when the KUS chapter starts its logo flies up into the header */
+const TOOL_TXT={
+  kus:'Shifts, hours and the team, in every pocket.',
+  sort:'Every recurring job on the premises, on time.',
+  relay:'What was done, and where the next shift starts.',
+  tip:'Every euro of the tip pool, on the record.'
+};
+addScene(3.4,(sc,st)=>{
+  st.innerHTML=`<div class="tools"><div class="eb">companyID</div><h2><span class="mk"><span>Four tools. One roof.</span></span></h2>
+    ${ORDER.map((k,i)=>`<a class="col" href="${PRODUCTS[k].href}" style="left:${20+i*20}vw"><img src="${PRODUCTS[k].logo}" alt=""><b>${PRODUCTS[k].name}</b><span>${TOOL_TXT[k]}</span></a>`).join('')}</div>`;
+  const eb=$('.eb',st),hd=$('h2 .mk>span',st),h2=$('h2',st),cols=[...st.querySelectorAll('.col')];
+  const kLogo=$('img',cols[0]);
+  const fly=document.createElement('img');
+  fly.id='flyK';fly.src=PRODUCTS.kus.logo;fly.alt='';
+  document.body.appendChild(fly);
+  sc.update=t=>{
+    const c=clamp(t-(sc.h-2));
+    const a=seg(t,-.3,.25);
+    eb.style.opacity=a*(1-seg(c,0,.3));
+    hd.style.transform=`translateY(${(1-sm(seg(t,-.2,.35)))*110}%)`;
+    h2.style.transform=`translateY(${-c*30}vh)`;
+    h2.style.opacity=1-seg(c,.1,.4);
+    eb.style.transform=`translateY(${-c*34}vh)`;
+    cols.forEach((cl,i)=>{
+      const v=sm(seg(t,.15+i*.18,.6+i*.18));
+      cl.style.opacity=v*(1-seg(c,.15+i*.06,.45+i*.06));
+      cl.style.transform=`translateY(${(1-v)*8-c*(14+i*5)}vh)`;
+    });
+    /* the KUS logo leaves its column and lands where the header shows the chapter's logo */
+    const f=sm(seg(c,0,.3));
+    /* the companyID lockup makes room before the KUS logo lands on its place */
+    const lg=$('#logo');
+    lg.style.opacity=c>0&&c<.42?(1-seg(c,.06,.22)).toFixed(3):'';
+    if(f>0&&c<.42){
+      const r=kLogo.getBoundingClientRect();
+      const pl=$('#plogo .pl[data-k="kus"]'),ti=$('img',pl).getBoundingClientRect();
+      const ty=ti.top-(pl.classList.contains('on')?0:10);
+      const x=lerp(r.left,ti.left,f),y=lerp(r.top,ty,f),s=lerp(1,ti.width/72,f);
+      fly.style.display='block';
+      fly.style.transform=`translate(${x}px,${y}px) scale(${s})`;
+      kLogo.style.visibility='hidden';
+    }else{
+      fly.style.display='none';
+      kLogo.style.visibility=f>=1?'hidden':'visible';
+    }
+  };
+},{name:'Tools'});
 
 /* ---------- 2-5. product scenes ---------- */
 /* five small photos per scene: the product's own photos, each of a different kind
@@ -183,7 +274,179 @@ function offscreen(x,y,dx,dy,w,h){
   return [x+dx*k,y+dy*k];
 }
 
+/* ---------- chapter template, KUS first (docs/07-REVIZYON-3-PLAN.md B4) ----------
+   1 collage: three photos of different sizes, the phone and the desk version arrive with the scroll, each at its own speed
+   2 one of the photos grows until it is the whole screen; the logo and one sentence sit on it
+   3 the photo darkens; a small dial draws and each quarter brings the next screen, replacing the one before
+   4 words on the left, then the phone moves left and new words take the right
+   5 ambience: four small photos and one sentence, then the way into the product's own page */
+const kusMk=lines=>lines.map(l=>`<span class="mk"><span>${l}</span></span>`).join('');
+const CH_KUS={
+  ground:[24,21,15],
+  /* collage: left vw, top vh, width vw, aspect w/h, speed; hero is the one that grows */
+  col:[
+    {img:'photos/kus-a1.jpg',l:7,t:19,w:30,ar:1.5,sp:1},
+    {img:'photos/kus-hero.jpg',l:51,t:13,w:25,ar:1.7778,sp:.72,hero:true},
+    {img:'photos/kus-a2.jpg',l:81,t:44,w:11,ar:.8,sp:1.32},
+    {img:'assets/screens/kus-home.webp',l:41,t:47,w:10.5,ar:.462,sp:1.14,cls:'shot ph'},
+    {img:'assets/screens/kus-web.webp',l:13,t:63,w:25,ar:1.813,sp:.88,cls:'shot wb'}
+  ],
+  /* small colour chips between the photos, sampled from the product's palette */
+  chips:[[44,22,14,'#d8cdb8',1.2],[39,40,9,'#7d7262',.9],[80,23,18,'#4a4436',1.05],[62,66,11,'#d8cdb8',1.4],[29,58,8,'#a69a82',.8],[91,74,13,'#5c5446',1.1],[5,52,10,'#8f8471',1.25]],
+  steps:['Your shift, today','The same, on the desk','A reminder before every shift'],
+  t1:['The whole year’s roster,','in every pocket.'],
+  p1:'Upload the roster as it is. Everyone sees their own shifts and days off, gets a reminder before each one, and reads the manager’s roll call message before the shift starts.',
+  t2:['Holiday booking,','against the roster.'],
+  p2:'Pick the days you are rostered on and send the request. The approver sees it straight away, and extra hours are logged on the day they happen.',
+  amb:[
+    {img:'photos/kus-a3.jpg',l:56,t:17,w:16,ar:1,sp:1},
+    {img:'photos/kus-d1.jpg',l:79,t:39,w:12,ar:.8,sp:1.3},
+    {img:'photos/kus-d2.jpg',l:39,t:57,w:20,ar:1.5,sp:.85},
+    {img:'photos/kus-d3.jpg',l:63,t:64,w:14,ar:1.2,sp:1.15}
+  ],
+  achips:[[50,46,12,'#d8cdb8',1.1],[74,14,9,'#7d7262',.9],[93,62,15,'#4a4436',1.3],[33,80,10,'#a69a82',1]],
+  line:['Less paper on the wall.','Fewer questions at the','start of a shift.']
+};
+function chapterScene(key,D){
+  const P=PRODUCTS[key];
+  addScene(13,(sc,st)=>{
+    st.classList.add('chs');
+    const chip=c=>`<i class="chip" style="left:${c[0]}vw;top:${c[1]}vh;width:${c[2]}px;height:${c[2]}px;background:${c[3]}"></i>`;
+    st.innerHTML=`
+      ${D.chips.map(chip).join('')}
+      ${D.col.map(c=>c.hero?'':`<div class="cl ${c.cls||''}" style="left:${c.l}vw;top:${c.t}vh;width:${c.w}vw;${c.cls?'':`aspect-ratio:${c.ar}`}"><img alt="" src="${c.img}"></div>`).join('')}
+      <div class="amset">${D.achips.map(chip).join('')}${D.amb.map(c=>`<div class="am" style="left:${c.l}vw;top:${c.t}vh;width:${c.w}vw;aspect-ratio:${c.ar}"><img alt="" src="${c.img}"></div>`).join('')}
+        <div class="atx"><h2>${kusMk(D.line)}</h2><a class="btn ex" href="${P.href}"><img src="${P.logo}" alt="">Explore ${P.name} <span aria-hidden="true">↗</span></a></div></div>
+      <div class="hero"><img alt="" src="${D.col.find(c=>c.hero).img}"><div class="dim"></div></div><div class="shade"></div>
+      <div class="hcopy"><img class="hlogo" src="${P.logo}" alt="${P.name}"><h2>${kusMk(['Your shifts, your hours,','your <em>team.</em>'])}</h2></div>
+      <svg class="dial" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="none" stroke="rgba(236,232,225,.16)" stroke-width=".6"/><circle class="arc" cx="50" cy="50" r="49" fill="none" stroke="rgba(236,232,225,.62)" stroke-width="1" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 50 50)"/><circle class="dot" r="1.6" fill="#ece8e1"/></svg>
+      <div class="dlab"><b></b><span></span></div>
+      <img class="dev ph" alt="" src="assets/screens/kus-home.webp">
+      <img class="dev wb" alt="" src="assets/screens/kus-web.webp">
+      <img class="dev ph" alt="" src="assets/screens/kus-alarm.webp">
+      <img class="dev ph" alt="" src="assets/screens/kus-holiday.webp">
+      <div class="tx" style="left:7vw"><h2>${kusMk(D.t1)}</h2><p>${D.p1}</p></div>
+      <div class="tx" style="left:57vw"><h2>${kusMk(D.t2)}</h2><p>${D.p2}</p></div>`;
+    const cls=[...st.querySelectorAll(':scope>.cl')],chips=[...st.querySelectorAll(':scope>.chip')];
+    const colD=D.col.filter(c=>!c.hero),HD=D.col.find(c=>c.hero);
+    const hero=$('.hero',st),himg=$('.hero img',st),dim=$('.hero .dim',st),shade=$('.shade',st);
+    const hlogo=$('.hlogo',st),hl=[...st.querySelectorAll('.hcopy .mk>span')];
+    const dial=$('.dial',st),arc=$('.arc',dial),dot=$('.dot',dial),dlab=$('.dlab',st),dnum=$('b',dlab),dname=$('span',dlab);
+    const devs=[...st.querySelectorAll('.dev')];
+    const txs=[...st.querySelectorAll('.tx')],txl=txs.map(x=>[...x.querySelectorAll('.mk>span')]),txp=txs.map(x=>$('p',x));
+    const amset=$('.amset',st),ams=[...st.querySelectorAll('.am')],achips=[...amset.querySelectorAll('.chip')];
+    const atl=[...st.querySelectorAll('.atx .mk>span')],ex=$('.atx .ex',st);
+    const G0=[12,13,15],G=D.ground;
+    /* timeline in viewports */
+    const REST=.7,GR0=1.0,GR1=2.0,DK0=2.9,DL0=3.1,DL1=6.3,T1=6.5,T2=7.8,OUT=9.0,AREST=10.3;
+    sc.update=t=>{
+      const W=innerWidth/100,H=innerHeight/100;
+      const c=clamp(t-(sc.h-2));
+      /* the ground takes the product's colour as the chapter comes in */
+      const g=seg(t,-.8,.3);
+      st.style.background=`rgb(${G0.map((v,i)=>Math.round(lerp(v,G[i],g))).join(',')})`;
+
+      /* 1 collage: everything arrives by scrolling, each piece at its own speed; while the photo grows they hurry away */
+      const away=sm(seg(t,GR0,GR1));
+      const off=sp=>((REST-t)*sp*42-away*sp*55);
+      cls.forEach((el,i)=>{
+        const d=colD[i],y=off(d.sp);
+        el.style.transform=`translate3d(0,${y.toFixed(2)}vh,0)`;
+        const im=$('img',el);
+        if(!d.cls)im.style.transform=`translateY(${(y*.06).toFixed(2)}%)`;
+        el.style.visibility=t<GR1+.3?'visible':'hidden';
+      });
+      chips.forEach((el,i)=>{
+        const y=off(D.chips[i][4]);
+        el.style.transform=`translate3d(0,${y.toFixed(2)}vh,0)`;
+        el.style.visibility=t<GR1+.3?'visible':'hidden';
+      });
+
+      /* 2 the hero tile rides with the collage, then grows to the whole screen */
+      const hy=t<GR0?off(HD.sp):(REST-GR0)*HD.sp*42;
+      const tl=HD.l*W,tt=(HD.t+hy)*H,tw=HD.w*W,th=tw/HD.ar;
+      const gr=sm(seg(t,GR0,GR1));
+      /* the photo layer leaves upwards when the ambience comes */
+      const lift=sm(seg(t,OUT,OUT+.7))*innerHeight*1.05;
+      hero.style.left=lerp(tl,0,gr)+'px';
+      hero.style.top=(lerp(tt,0,gr)-lift)+'px';
+      hero.style.width=lerp(tw,innerWidth,gr)+'px';
+      hero.style.height=lerp(th,innerHeight,gr)+'px';
+      hero.style.visibility=t<OUT+.8?'visible':'hidden';
+      himg.style.transform=`translateY(${lerp(3,-3,clamp((t-GR0)/(OUT-GR0)))}%)`;
+      dim.style.opacity=(.62*sm(seg(t,DK0,DK0+.45))).toFixed(3);
+
+      /* logo and one sentence on the full photo */
+      const hv=seg(t,GR1-.15,GR1+.2),hx=seg(t,DK0-.1,DK0+.25);
+      hlogo.style.opacity=hv*(1-hx);
+      shade.style.opacity=(hv*(1-hx)).toFixed(3);
+      hl.forEach((s,i)=>{
+        const a=sm(seg(t,GR1-.1+i*.1,GR1+.3+i*.1));
+        s.style.transform=`translateY(${((1-a)*110-sm(hx)*110).toFixed(1)}%)`;
+      });
+
+      /* 3 dial: each quarter brings the next screen in place of the last */
+      const p=clamp((t-DL0)/(DL1-DL0));
+      const dv=seg(t,DL0-.2,DL0+.1)*(1-seg(t,T1-.25,T1));
+      dial.style.opacity=dv;dlab.style.opacity=dv;
+      arc.setAttribute('stroke-dasharray',`${(p*100).toFixed(2)} 100`);
+      const ang=(p*360-90)*Math.PI/180;
+      dot.setAttribute('cx',50+49*Math.cos(ang));dot.setAttribute('cy',50+49*Math.sin(ang));
+      const si=Math.min(2,Math.floor(p*3.2));
+      dnum.textContent=`0${si+1} / 03`;dname.textContent=D.steps[si];
+      /* which screen is on: 0 phone, 1 desk, 2 phone; the last phone stays for the first words; 3 holiday phone */
+      const win=[[DL0+.05,DL0+1.15],[DL0+1.15,DL0+2.2],[DL0+2.2,T2],[T2,OUT+.2]];
+      devs.forEach((el,i)=>{
+        const [a,b]=win[i];
+        const vin=sm(seg(t,a,a+.3)),vout=sm(seg(t,b-.05,b+.25));
+        let x;
+        if(i===1){x=40}else if(i===3){x=lerp(64,22,sm(seg(t,T2-.1,T2+.35)))}else{x=62}
+        el.style.left=x+'vw';
+        if(i===1)el.style.marginTop=(-.5*el.offsetHeight)+'px';
+        el.style.opacity=(vin*(1-vout)).toFixed(3);
+        el.style.transform=`translate3d(0,${((1-vin)*7-vout*7).toFixed(2)}vh,0)`;
+        el.style.visibility=vin>0&&vout<1?'visible':'hidden';
+      });
+
+      /* 4 words: first on the left beside the phone, then on the right when the phone moves left */
+      [[T1,T2],[T2+.2,OUT]].forEach(([a,b],k)=>{
+        const out=sm(seg(t,b-.15,b+.2));
+        txl[k].forEach((s,i)=>{
+          const v=sm(seg(t,a+i*.1,a+.35+i*.1));
+          s.style.transform=`translateY(${((1-v)*110-out*110).toFixed(1)}%)`;
+        });
+        const pv=seg(t,a+.3,a+.6);
+        txp[k].style.opacity=(pv*(1-out)).toFixed(3);
+        txp[k].style.transform=`translateY(${((1-pv)*1.5).toFixed(2)}vh)`;
+      });
+
+      /* 5 ambience: small photos and chips drift in at their own speeds, then one sentence and the way in */
+      const aoff=sp=>(AREST-t)*sp*24;
+      amset.style.visibility=t>OUT-.6?'visible':'hidden';
+      ams.forEach((el,i)=>{
+        const y=aoff(D.amb[i].sp);
+        el.style.transform=`translate3d(0,${y.toFixed(2)}vh,0)`;
+        $('img',el).style.transform=`translateY(${(y*.06).toFixed(2)}%)`;
+      });
+      achips.forEach((el,i)=>{el.style.transform=`translate3d(0,${aoff(D.achips[i][4]).toFixed(2)}vh,0)`});
+      atl.forEach((s,i)=>{
+        const v=sm(seg(t,OUT+.55+i*.1,OUT+.9+i*.1));
+        s.style.transform=`translateY(${((1-v)*110).toFixed(1)}%)`;
+      });
+      const ev=seg(t,OUT+1.1,OUT+1.4);
+      ex.style.opacity=ev;
+      ex.style.transform=`translateY(${((1-ev)*1.5).toFixed(2)}vh)`;
+      /* the sentence drifts with the group, a little slower than the photos beside it, so they never cross it */
+      const atx=$('.atx',st);
+      atx.style.transform=`translateY(${aoff(.9).toFixed(2)}vh)`;
+      /* gone before it reaches the logo band at the top */
+      atx.style.opacity=(1-seg(c,.05,.3)).toFixed(3);
+    };
+  },{name:P.name,key});
+}
+
 ORDER.forEach(key=>{
+  if(key==='kus'){chapterScene('kus',CH_KUS);return}
   const P=PRODUCTS[key],m=P.mirror,sgn=m?-1:1,CHAIN=key==='sort';
   addScene(CHAIN?8:7,(sc,st)=>{
     const side=m?'right':'left';
@@ -462,8 +725,8 @@ let cur=scrollY,last=-1;
         if(rel>-vh&&rel<sc.H)sc.stage.style.transform=`translate3d(0,${clamp(rel,0,sc.H-vh)}px,0)`;
       }
       if(sc.update)sc.update(clamp((cur-sc.top)/vh,-1.4,sc.h+.4));
-      /* the chapter is the last scene whose top has passed the middle of the screen */
-      if(cur+vh*.5>=sc.top)ch=sc.key;
+      /* the chapter is the last scene whose top is in the upper 70% of the screen */
+      if(cur+vh*.7>=sc.top)ch=sc.key;
     });
     CID.setChapter(ch);
     let a=0;

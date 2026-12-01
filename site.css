@@ -123,6 +123,8 @@ body.ch #logo{opacity:0;transform:translateX(-50%) translateY(-10px);pointer-eve
 #plogo .pl{position:absolute;left:0;top:0;transform:translate(-50%,10px);display:flex;align-items:center;gap:12px;opacity:0;pointer-events:none;white-space:nowrap}
 #plogo .pl img{display:block;width:44px;height:44px;border-radius:22%}
 #plogo .pl span{font-size:16px;font-weight:700;letter-spacing:.01em}
+/* the KUS icon already carries its wordmark */
+#plogo .pl[data-k="kus"] span{display:none}
 #plogo .pl.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 body.intro #logo .wm span{opacity:0}
 
