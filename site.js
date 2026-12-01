@@ -304,14 +304,14 @@ CID.mountRing=function(box,kind){
   box.innerHTML='<svg viewBox="0 0 200 200"></svg><div class="pill"></div>';
   const svg=$('svg',box),pill=$('.pill',box);
   const upd=KINDS[kind](svg);
-  const f=p=>{pill.textContent=upd(p)};
+  const f=p=>{pill.textContent=upd(Number.isFinite(p)?p:0)};
   f(0);
   return f;
 };
 
 /* ---------- button letter roll ---------- */
 CID.roll=function(root){
-  (root||document).querySelectorAll('.btn,#cta,#menuBtn,#closeBtn').forEach(b=>{
+  (root||document).querySelectorAll('.btn,#cta,#closeBtn').forEach(b=>{
     if(b.dataset.roll)return;
     b.dataset.roll=1;
     const t=b.textContent;
@@ -364,7 +364,7 @@ CID.intro=function(done){
   const io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
   const back=t=>1+2.2*Math.pow(t-1,3)+1.2*Math.pow(t-1,2);   /* grows with a small overshoot */
   /* start once the three layers are ready, so the first frames are never empty */
-  Promise.all(layers.map(l=>l.decode().catch(()=>{}))).then(()=>{
+  Promise.race([Promise.all(layers.map(l=>l.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,350))]).then(()=>{
     const t0=performance.now();
     (function f(now){
       const t=(now-t0)/1000;
@@ -401,9 +401,10 @@ CID.ui=function(cfg){
   const cur=cfg.current||'';
   document.body.insertAdjacentHTML('beforeend',`
   <a class="ui" id="logo" href="index.html" aria-label="companyID"><img src="assets/logo-companyid.webp" width="44" height="44" alt=""><span class="wm">${[...'companyID'].map(ch=>`<span>${ch}</span>`).join('')}</span></a>
-  <button class="ui" id="menuBtn">MENU</button>
+  <div class="ui" id="plogo">${CID.ORDER.map(k=>CID.PRODUCTS[k]).map(p=>`<a class="pl" data-k="${p.id}" href="${p.href}" aria-label="${p.name}"><img src="${p.logo}" alt=""><span>${p.name}</span></a>`).join('')}</div>
+  <button class="ui" id="menuBtn" aria-label="Menu"><img class="mbi" src="assets/logo-companyid.webp" alt=""><span class="mbl"><i></i><i></i><i></i></span></button>
   ${cfg.dots?'<div class="ui" id="dots"></div>':''}
-  <a class="ui" id="cta" href="contact.html">Contact</a>
+  <div class="ui" id="bar"><span id="chap"></span><a id="cta" href="contact.html">Contact</a></div>
   <div id="veil"></div><aside id="panel"><div class="mtop"><button id="closeBtn">CLOSE</button></div><div class="rows"><div class="follow"></div></div></aside>`);
 
   /* menu rows: Home, the four products, Contact */
@@ -446,6 +447,22 @@ CID.ui=function(cfg){
   })();
 
   CID.roll();
+  /* inner pages belong to their product from the first frame */
+  if(CID.PRODUCTS[cur])CID.setChapter(cur);
+};
+
+/* the product whose chapter is on screen takes the top centre and the bottom counter; null gives them back to companyID */
+let chapterNow;
+CID.setChapter=function(k){
+  if(k===chapterNow)return;
+  chapterNow=k;
+  document.body.classList.toggle('ch',!!k);
+  document.querySelectorAll('#plogo .pl').forEach(a=>a.classList.toggle('on',a.dataset.k===k));
+  const c=$('#chap');
+  if(c&&k){
+    const i=CID.ORDER.indexOf(k);
+    c.textContent=`0${i+1} / 0${CID.ORDER.length} · ${CID.PRODUCTS[k].name}`;
+  }
 };
 
 /* ---------- the seven sortID area icons, flying up like loose stars ----------

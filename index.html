@@ -6,13 +6,19 @@
 <title>companyID</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=7">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap"></noscript>
+<link rel="preload" as="image" href="assets/arc-inner.webp">
+<link rel="preload" as="image" href="assets/arc-middle.webp">
+<link rel="preload" as="image" href="assets/arc-outer.webp">
+<link rel="stylesheet" href="site.css?v=8">
 <style>
-#world{position:relative}
+/* the page scrolls smoothly: the world is a fixed layer moved by an eased copy of the scroll position,
+   and each stage is pinned by hand (sticky does not work inside a moved layer) */
+html,body{background:#000}
+#world{position:fixed;left:0;right:0;top:0;will-change:transform;background:var(--bg)}
 .scene{position:relative}
-.stage{position:sticky;top:0;height:100vh;overflow:hidden;background:var(--bg)}
-.scene.plain .stage{position:relative}
+.stage{position:relative;height:100vh;overflow:hidden;background:var(--bg);will-change:transform}
 
 /* banner: one line at a time, all the same size, in the middle of the screen */
 .bn{position:absolute;inset:0;will-change:transform}
@@ -41,7 +47,7 @@
 #breathPanel{position:absolute;inset:0;background:#171a2c;overflow:hidden;will-change:clip-path;clip-path:inset(50%)}
 #breathPanel img{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover}
 #breathPanel .bt{position:absolute;inset:0;background:rgba(26,28,66,.66)}
-#breathSky{position:absolute;inset:0;z-index:3;pointer-events:none}
+#breathSky{position:absolute;inset:0;z-index:1;pointer-events:none}
 #breathTxt{z-index:2;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 16vw;mix-blend-mode:difference}
 #breathTxt div{font-family:var(--serif);font-weight:400;font-size:clamp(34px,4.4vw,74px);line-height:1.1;letter-spacing:-.02em;color:#ece8e1}
 #breathTxt em{color:inherit;-webkit-text-fill-color:currentColor}
@@ -49,7 +55,7 @@
 
 /* together: four separate tools; each lights up in turn and its phone appears above it */
 .int{position:absolute;inset:0}
-.int h2{position:absolute;left:6vw;top:11vh;font-family:var(--serif);font-weight:400;font-size:clamp(34px,4vw,68px);line-height:1.05;letter-spacing:-.02em;max-width:46vw}
+.int h2{position:absolute;left:6vw;top:14vh;font-family:var(--serif);font-weight:400;font-size:clamp(34px,4vw,68px);line-height:1.05;letter-spacing:-.02em;max-width:46vw}
 .node{position:absolute;top:68vh;width:0;display:block}
 .node .c{position:absolute;left:-10px;top:-10px;width:20px;height:20px;border-radius:50%;border:2px solid rgba(236,232,225,.4);background:var(--bg);transition:all .5s}
 .node.on .c{background:var(--c);border-color:var(--c);box-shadow:0 0 0 7px color-mix(in srgb,var(--c) 22%,transparent),0 0 34px 6px color-mix(in srgb,var(--c) 45%,transparent)}
@@ -75,7 +81,7 @@
 <body>
 <main id="world"></main>
 <img id="me" src="photos/ufuk.png" alt="Ufuk Karakus">
-<script src="site.js?v=7"></script>
+<script src="site.js?v=8"></script>
 <script>
 const {clamp,sm,seg,lerp,$,PRODUCTS,ORDER}=CID;
 CID.grain();
@@ -87,8 +93,7 @@ const world=$('#world'),VH=()=>window.innerHeight;
    Scenes overlap by one viewport, so each next stage slides up over the previous one.
    update(t) receives t in viewports: -1 → 0 while the stage slides in, 0 → h-2 while it is uncovered,
    h-2 → h-1 while the next stage slides over it. Every scene keeps moving through its whole range,
-   so nothing waits and the screen is never left empty.
-   lock: a t at which a fast scroll stops; the next scroll gesture moves on */
+   so nothing waits and the screen is never left empty. Scrolling is never held or stepped. */
 const scenes=[];
 function addScene(h,build,opts={}){
   const s=document.createElement('section');
@@ -97,7 +102,7 @@ function addScene(h,build,opts={}){
   st.className='stage';
   s.appendChild(st);
   world.appendChild(s);
-  const sc={el:s,stage:st,h,name:opts.name||'',counted:opts.counted!==false,plain:!!opts.plain,lock:opts.lock,steps:opts.steps,update:null,top:0,H:0};
+  const sc={el:s,stage:st,h,name:opts.name||'',key:opts.key||null,counted:opts.counted!==false,plain:!!opts.plain,update:null,top:0,H:0};
   scenes.push(sc);
   build(sc,st);
   return sc;
@@ -128,6 +133,8 @@ addScene(4.2,(sc,st)=>{
     const up=Math.max(0,t-1.85);
     slot.style.transform=`translate(-50%,-50%) translateY(${-up*28}vh) scale(${1+.2*seg(t,0,1.7)})`;
     bt.style.transform=`translateY(${-up*66}vh)`;
+    /* the words are gone before they reach the logo band at the top */
+    bt.style.opacity=1-seg(up,.22,.52);
     lns.forEach((l,i)=>{
       /* the old line is already sliding away before the new one cuts in, so they never sit on each other */
       const a=seg(t,IN[i]+(i?.07:0),IN[i]+(i?.32:.25)),o=i<2?seg(t,IN[i+1]-.03,IN[i+1]+.2):0;
@@ -137,7 +144,7 @@ addScene(4.2,(sc,st)=>{
       l.style.transform=`translate(-50%,-50%) translateX(${-o*58}vw) skewX(${-o*24}deg) scaleX(${1+o*.4}) scale(${.94+.06*a})`;
     });
   };
-},{name:'Intro',steps:[.4,1.07,1.67]});   /* one line per scroll: the banner moves in steps */
+},{name:'Intro'});
 
 /* ---------- 2-5. product scenes ---------- */
 /* five small photos per scene: the product's own photos, each of a different kind
@@ -305,15 +312,28 @@ ORDER.forEach(key=>{
       sub.style.opacity=vs;
       sub.style.transform=`translateY(${(1-vs)*2-c*6}vh)`;
     };
-  },{name:P.name});
+  },{name:P.name,key});
 
   /* breath, between sortID and relayID (not counted in the dots) */
   if(key==='sort'){
     addScene(3.2,(sc,st)=>{
       st.innerHTML=`<div id="breathPanel"><img alt="" src="photos/bg-breath.jpg"><div class="bt"></div></div><div id="breathTxt"><div><span class="ln">Nothing here should depend on</span><span class="ln">someone <em>remembering.</em></span></div></div><div id="breathSky"></div>`;
-      const pn=$('#breathPanel',st),bi=$('img',pn),tx=$('#breathTxt',st);
-      /* the seven area icons fly up through the passage */
-      const fly=CID.flyIcons($('#breathSky',st),88);
+      const pn=$('#breathPanel',st),bi=$('img',pn),tx=$('#breathTxt',st),words=$('#breathTxt div',st);
+      /* the seven area icons fly up through the passage, behind the sentence; each fades out while it
+         crosses the words and comes back above them, so no icon ever covers a letter */
+      const sky=$('#breathSky',st),fly=CID.flyIcons(sky,88),ics=[...sky.children];
+      const PAD=36;
+      function clear(){
+        const r=words.getBoundingClientRect();
+        if(!r.width)return;
+        ics.forEach(im=>{
+          const b=im.getBoundingClientRect();
+          /* distance from the icon to the text box, 0 when they touch */
+          const dx=Math.max(r.left-b.right,b.left-r.right,0),dy=Math.max(r.top-b.bottom,b.top-r.bottom,0);
+          const d=Math.hypot(dx,dy);
+          im.style.opacity=(parseFloat(im.style.opacity)||1)*clamp(d/PAD);
+        });
+      }
       sc.update=t=>{
         const s=seg(t,.15,.6),ins=lerp(50,0,s);
         pn.style.clipPath=`inset(${ins}% ${ins}% ${ins}% ${ins}%)`;
@@ -323,8 +343,9 @@ ORDER.forEach(key=>{
         pn.style.transform=`translateY(${-c*8}vh)`;
         tx.style.transform=`translateY(${-c*24}vh)`;
         fly((t+1)/1.9);
+        if(t>-1.2&&t<3)clear();
       };
-    },{counted:false,name:'Breath'});
+    },{counted:false,name:'Breath',key:'sort'});
   }
 });
 
@@ -337,7 +358,7 @@ addScene(4.2,(sc,st)=>{
     relay:'Carries the handover between shifts.',
     tip:'Shares the tips on the record.'
   };
-  st.innerHTML=`<div class="int"><h2>One shift. Four tools. <em>One record.</em></h2>
+  st.innerHTML=`<div class="int"><h2>One shift. Four tools.<br><em>One record.</em></h2>
    ${items.map(o=>`<a class="node" href="${o.P.href}" style="left:${o.x}vw;--c:${o.P.col}"><div class="scr ph nph">${CID.phoneScreen(...o.P.ph)}</div><div class="c"></div><div class="t"><img class="nlogo${o.P.wide?' wide':''}" src="${o.P.logo}" alt="${o.P.name}"><span>${txt[o.P.id]}</span></div></a>`).join('')}</div>`;
   const nodes=[...st.querySelectorAll('.node')],phs=nodes.map(n=>$('.nph',n)),hd=$('.int h2',st);
   const ON=[.25,.7,1.15,1.6];
@@ -345,6 +366,8 @@ addScene(4.2,(sc,st)=>{
     /* covered by the next scene: the headline and each tool leave at their own speed */
     const c=clamp(t-2.2);
     hd.style.transform=`translateY(${-c*26}vh)`;
+    /* gone before it reaches the logo band at the top */
+    hd.style.opacity=1-seg(c,0,.2);
     nodes.forEach((n,i)=>{
       n.style.transform=`translateY(${-c*(9+i*4)}vh)`;
       n.classList.toggle('on',t>ON[i]);
@@ -353,7 +376,7 @@ addScene(4.2,(sc,st)=>{
       phs[i].style.transform=`translateY(${(1-v)*6}vh) scale(.8)`;
     });
   };
-},{name:'Together',lock:2.0});
+},{name:'Together'});
 
 /* ---------- 7. about ---------- */
 addScene(3.4,(sc,st)=>{
@@ -365,8 +388,10 @@ addScene(3.4,(sc,st)=>{
     const c=clamp(t-1.4);
     ls.forEach((l,i)=>{
       const v=seg(t,.05+i*.17,.3+i*.17);
-      l.style.opacity=.1+.9*v;
-      l.style.transform=`translateY(${(1-v)*3-c*(16+i*6)}vh)`;
+      /* the upper lines leave faster, so the lines open apart instead of running into each other;
+         each is gone before it reaches the logo band */
+      l.style.opacity=(.1+.9*v)*(1-seg(c,.45-i*.08,.75-i*.08));
+      l.style.transform=`translateY(${(1-v)*3-c*(30-i*7)}vh)`;
     });
     const v=seg(t,.6,.95);
     pp.style.opacity=v;
@@ -375,7 +400,7 @@ addScene(3.4,(sc,st)=>{
     me.style.display=t>-1?'block':'none';
     me.style.transform=`translateY(${clamp(-t,0,1)*100}vh)`;
   };
-},{name:'About',lock:1.0});
+},{name:'About'});
 
 /* ---------- 8. end ---------- */
 addScene(1,(sc,st)=>{
@@ -396,90 +421,20 @@ function layout(){
     sc.H=H;
     y=sc.top+H;
   });
+  /* the document is as tall as the world, so the native scroll position stays the source of truth */
+  document.body.style.height=y+'px';
   dirty=true;
 }
 layout();
 addEventListener('resize',layout);
 
-/* ---------- the banner moves in steps; later stops hold a fast scroll ----------
-   One "intent" is a new flick, a new swipe or a new notch of a mouse wheel: either the wheel had a short rest,
-   or it speeds up again after slowing down (a new swipe while the last one still glides).
-   The glide of a swipe is never an intent of its own, and a long glide never leaves the page stuck */
-const WHEEL_REST=150,STEP_WAIT=2200;
-let lastWheel=0,peak=0,low=1e9,falling=false,stepAt=-1e9,hold=null,holdAt=0,prevY=scrollY,freeUntil=0;
-/* a swipe rises to a peak and then glides down; only a rise after that fall is a new swipe */
-function intent(now,abs){
-  if(now-lastWheel>WHEEL_REST)return true;
-  if(!falling){if(abs>peak)peak=abs;else if(abs<peak*.7){falling=true;low=abs}return false}
-  if(abs<low)low=abs;
-  return abs>low*2+8;
-}
-function newSwipe(abs){peak=abs;low=1e9;falling=false}
-/* banner: one line per intent, the page never scrolls through it by itself */
-const steps=()=>{const s=scenes[0];return [0].concat(s.steps.map(l=>Math.round(s.top+l*VH())))};
-/* later stops: a fast scroll halts when the four tools are lit and after the about text */
-const stops=()=>scenes.flatMap(s=>(s.lock==null?[]:[].concat(s.lock)).map(l=>Math.round(s.top+l*VH())));
-function step(dir){
-  const st=steps(),y=scrollY;
-  const t=dir>0?st.find(v=>v>y+1):[...st].reverse().find(v=>v<y-1);
-  if(t!=null)scrollTo(0,t);
-  stepAt=performance.now();
-}
-addEventListener('wheel',e=>{
-  const now=performance.now(),abs=Math.abs(e.deltaY),dir=Math.sign(e.deltaY);
-  const fresh=intent(now,abs);
-  lastWheel=now;
-  if(fresh)newSwipe(abs);
-  if(now<freeUntil||!dir)return;
-  const st=steps(),last=st[st.length-1],y=scrollY;
-  if(y<last-1||(y<=last+1&&dir<0)){
-    /* inside the banner: take over the wheel */
-    e.preventDefault();
-    if(fresh||now-stepAt>STEP_WAIT){newSwipe(abs);step(dir)}
-    return;
-  }
-  if(y<=last+1&&dir>0){
-    /* on the last line: the next intent leaves the banner, the glide that brought us here does not */
-    if(fresh||now-stepAt>STEP_WAIT)return;
-    e.preventDefault();
-    return;
-  }
-  if(hold!==null){
-    if(dir<0||fresh||now-holdAt>STEP_WAIT)hold=null;
-    else e.preventDefault();
-  }
-},{passive:false});
-addEventListener('keydown',e=>{
-  hold=null;
-  const k=e.key,down=['ArrowDown','PageDown',' ','Spacebar'].includes(k),up=['ArrowUp','PageUp'].includes(k);
-  if(!down&&!up)return;
-  const st=steps(),last=st[st.length-1],y=scrollY;
-  if(y<last-1||(y<=last+1&&up)){e.preventDefault();step(down?1:-1)}
-});
-addEventListener('touchstart',()=>{hold=null},{passive:true});
-addEventListener('scroll',()=>{
-  const y=scrollY;
-  if(performance.now()<freeUntil){prevY=y;return}
-  /* coming back up into the banner by a glide: settle on the last line */
-  const st=steps(),last=st[st.length-1];
-  if(prevY>last+1&&y<last-1&&performance.now()-stepAt>300){scrollTo(0,last);stepAt=performance.now();prevY=last;return}
-  if(hold!==null){
-    if(y>hold+1)scrollTo(0,hold);
-    prevY=Math.min(y,hold);
-    return;
-  }
-  for(const c of stops()){
-    if(prevY<c-1&&y>c+1){hold=c;holdAt=performance.now();scrollTo(0,c);prevY=c;return}
-  }
-  prevY=y;
-},{passive:true});
-
-/* ---------- dots rail: one dot per counted scene (dots jump past the stops) ---------- */
+/* ---------- dots rail: one dot per counted scene ---------- */
 const counted=scenes.filter(s=>s.counted),dots=$('#dots');
 counted.forEach(s=>{
   const b=document.createElement('button');
   b.setAttribute('aria-label',s.name);
-  b.onclick=()=>{freeUntil=performance.now()+2500;hold=null;scrollTo({top:s.top+(s.plain?0:2),behavior:'smooth'})};
+  /* jump the scroll position; the eased world glides there by itself */
+  b.onclick=()=>scrollTo(0,s.top+(s.plain?0:2));
   dots.appendChild(b);
 });
 $('#cta').onclick=e=>{e.preventDefault();location.href='contact.html'};
@@ -487,18 +442,30 @@ $('#cta').onclick=e=>{e.preventDefault();location.href='contact.html'};
 CID.roll();
 CID.intro();
 
-/* ---------- frame loop: the eased scroll drives every scene and the dots ---------- */
+/* ---------- frame loop: an eased copy of the scroll moves the world, pins the stages,
+   drives every scene, the dots and the chapter in the header ---------- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 let cur=scrollY,last=-1;
 (function frame(){
   const tg=scrollY;
-  cur+=(tg-cur)*.14;
+  cur+=(tg-cur)*(reduce.matches?1:.09);
   if(Math.abs(tg-cur)<.3)cur=tg;
   const vh=VH();
-  if(dirty||Math.abs(cur-last)>.01){
+  if(vh>0&&(dirty||Math.abs(cur-last)>.01)){
     dirty=false;last=cur;
+    world.style.transform=`translate3d(0,${-cur}px,0)`;
+    let ch=null;
     scenes.forEach(sc=>{
+      /* pinned while the scene plays: the stage rides down with the scroll inside its section */
+      if(!sc.plain){
+        const rel=cur-sc.top;
+        if(rel>-vh&&rel<sc.H)sc.stage.style.transform=`translate3d(0,${clamp(rel,0,sc.H-vh)}px,0)`;
+      }
       if(sc.update)sc.update(clamp((cur-sc.top)/vh,-1.4,sc.h+.4));
+      /* the chapter is the last scene whose top has passed the middle of the screen */
+      if(cur+vh*.5>=sc.top)ch=sc.key;
     });
+    CID.setChapter(ch);
     let a=0;
     counted.forEach((s,i)=>{if(cur>=s.top-vh*.5)a=i});
     const bs=dots.children;

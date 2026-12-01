@@ -3,7 +3,7 @@
 <title>Contact · companyID</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=7">
+<link rel="stylesheet" href="site.css?v=8">
 <style>
  .c{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:0 7vw}
  .c h1{font-family:var(--serif);font-weight:400;font-size:clamp(70px,13vw,220px);line-height:.95;letter-spacing:-.04em}
@@ -15,11 +15,11 @@
  .rv{opacity:0;transform:translateY(26px);animation:in 1s ease forwards}
  @keyframes in{to{opacity:1;transform:none}}
 </style></head>
-<body><script src="site.js?v=7"></script>
+<body><script src="site.js?v=8"></script>
 <script>
 /* shared UI; the Contact pill is hidden on its own page */
 CID.grain();CID.ui({current:'contact'});CID.roll();
-document.querySelector('#cta').style.display='none';
+document.querySelector('#bar').style.display='none';
 /* big line, paragraph, buttons and product links rise in one after another */
 document.body.insertAdjacentHTML('beforeend',`<main class="c"><h1 class="rv">Let’s <em>talk.</em></h1>
 <p class="rv gp" style="animation-delay:.2s">Tell me about your business and which of the four tools would take work off your team.</p>
