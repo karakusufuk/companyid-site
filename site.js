@@ -37,7 +37,7 @@ CID.grain=function(){
 /* ---------- data ---------- */
 CID.PRODUCTS={
   kus:{
-    id:'kus',logo:'assets/logo-kus-icon.webp',name:'KUS',href:'kus.html',col:'#d8cdb8',ring:'kus',mirror:false,photo:'photos/bg-kus.jpg',
+    id:'kus',logo:'assets/logo-kus-icon.webp',name:'KUS',href:'kus.html',col:'#d8cdb8',ring:'kus',mirror:false,photo:'photos/kus-hero.jpg',
     menu:'Shifts, leave and alerts, running on their own.',
     lines:['Shifts, leave,','overtime and alerts.','<em>One app that runs itself.</em>'],
     sub:'Everything the team needs to know reaches them before they have to ask.',
@@ -61,7 +61,7 @@ CID.PRODUCTS={
     ],72]
   },
   sort:{
-    id:'sort',logo:'assets/logo-sortid-green.webp',name:'sortID',href:'sort.html',col:'#8f9aea',ring:'sort',mirror:true,photo:'photos/bg-sort.jpg',icon:'assets/forklift.webp',
+    id:'sort',logo:'assets/logo-sortid-green.webp',name:'sortID',href:'sort.html',col:'#8f9aea',ring:'sort',mirror:true,photo:'photos/sort-hero.jpg',icon:'assets/forklift.webp',
     menu:'Every recurring job, reminded on time.',
     lines:['Every recurring job','reminds itself','<em>when it is due.</em>'],
     sub:'No one has to keep track of the calendar. The record keeps itself.',
@@ -85,7 +85,7 @@ CID.PRODUCTS={
     ],86]
   },
   relay:{
-    id:'relay',logo:'assets/logo-relay.webp',name:'relayID',href:'relay.html',col:'#4db3a8',ring:'relay',mirror:false,photo:'photos/bg-relay.jpg',
+    id:'relay',logo:'assets/logo-relay.webp',name:'relayID',href:'relay.html',col:'#4db3a8',ring:'relay',mirror:false,photo:'photos/relay-hero.jpg',
     menu:'A shift handover in one note.',
     lines:['A handover is','one note.','<em>The next shift carries on.</em>'],
     sub:'The person coming in sees exactly where you stopped.',
@@ -109,7 +109,7 @@ CID.PRODUCTS={
     ],100]
   },
   tip:{
-    id:'tip',logo:'assets/logo-tipid.webp',name:'tipID',href:'tip.html',col:'#b3374f',ring:'tip',mirror:true,photo:'photos/bg-tip.jpg',
+    id:'tip',logo:'assets/logo-tipid.webp',name:'tipID',href:'tip.html',col:'#b3374f',ring:'tip',mirror:true,photo:'photos/tip-hero.jpg',
     menu:'Tips shared fairly, on the record.',
     lines:['Tips shared fairly,','openly and','<em>on the record.</em>'],
     sub:'The period notice is prepared for you, automatically.',
@@ -573,10 +573,16 @@ CID.blocksHTML=function(key){
 /* ---------- calm inner page ----------
    the page scrolls smoothly: the content is a fixed layer moved by an eased copy of the scroll position.
    Blocks pin their stage while they play, then slide away at half speed under the next block */
-CID.PC={kus:'#e6d3a6',sort:'#a3a5f2',relay:'#62d4c8',tip:'#e5708b'};
+CID.PC={kus:'#e6d3a6',sort:'#b4bbf5',relay:'#8fd8cf',tip:'#e4c49c'};
+/* phones get flowing pages instead of pinned, scrubbed stages; crossing the line reloads into the other layout */
+CID.MQ=matchMedia('(max-width: 760px)');
+CID.MOBILE=CID.MQ.matches;
+CID.MQ.addEventListener('change',()=>location.reload());
 CID.innerPage=function(key){
+  if(CID.MOBILE)return CID.innerPageMobile(key);
   const P=CID.PRODUCTS[key];
   document.documentElement.style.setProperty('--pc',CID.PC[key]);
+  document.documentElement.style.setProperty('--pe',CID.PC[key]);
   CID.grain();
   CID.ui({current:key});
   const main=document.createElement('main');
@@ -698,3 +704,41 @@ CID.innerPage=function(key){
   CID.roll(main);
 };
 })();
+
+/* ---------- inner page on a phone: the same words and photos in one column ----------
+   lines open behind a mask, pieces rise in as they arrive and photos drift a little inside their frames */
+CID.innerPageMobile=function(key){
+  const P=CID.PRODUCTS[key],c=CID.COPY[key];
+  const root=document.documentElement;
+  root.style.setProperty('--pc',CID.PC[key]);root.style.setProperty('--pe',CID.PC[key]);
+  document.body.classList.add('m');
+  CID.grain();
+  CID.ui({current:key});
+  const others=CID.ORDER.filter(k=>k!==key).map(k=>CID.PRODUCTS[k]);
+  const mk=l=>`<span class="mk"><span>${l}</span></span>`;
+  const main=document.createElement('main');
+  main.className='mpage';
+  main.innerHTML=`
+  <section class="mi-hero"><div class="mph rv" style="aspect-ratio:4/5"><img alt="" src="photos/${key}-hero.jpg"></div>
+    <div class="mi-copy"><img class="rv" src="${P.logo}" alt="${P.name}"><h1>${P.lines.map(mk).join('')}</h1><p class="mp rv">${P.sub}</p></div></section>
+  ${key==='sort'?`<section class="mi-areas"><h2>${mk('Seven areas,')}${mk('<em>one record.</em>')}</h2></section>`:''}
+  ${c.map((t,i)=>`<section class="mi-turn">${i<c.length-1?`<div class="mph rv" style="aspect-ratio:${i%2?'4/5':'4/3'}"><img alt="" loading="lazy" src="photos/in-${key}-${i+1}.jpg"></div>`:''}<h2>${mk(t[0])}</h2><p class="mp rv">${t[1]}</p></section>`).join('')}
+  <section class="mi-end"><h2>${mk('Want it in <em>your</em>')}${mk('business?')}</h2>
+    <div class="row rv"><a class="btn" href="contact.html">Contact</a><a class="btn" href="index.html">Back to home</a></div>
+    <div class="more rv">${others.map(o=>`<a href="${o.href}"><img src="${o.logo}" alt="">${o.name}</a>`).join('')}</div></section>`;
+  document.body.appendChild(main);
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.18,rootMargin:'0px 0px -6% 0px'});
+  main.querySelectorAll('.rv,.mk').forEach(n=>io.observe(n));
+  main.querySelectorAll('h1,h2').forEach(hd=>hd.querySelectorAll('.mk>span').forEach((s,i)=>{s.style.transitionDelay=(i*.09)+'s'}));
+  const imgs=[...main.querySelectorAll('.mph img')];
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)(function drift(){
+    const vh=innerHeight;
+    imgs.forEach(im=>{
+      const r=im.parentNode.getBoundingClientRect();
+      if(r.bottom<0||r.top>vh)return;
+      im.style.transform=`translate3d(0,${(-((r.top+r.height/2)/vh-.5)*7).toFixed(2)}%,0)`;
+    });
+    requestAnimationFrame(drift);
+  })();
+  CID.roll(main);
+};

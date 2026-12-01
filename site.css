@@ -166,6 +166,48 @@ body.intro #logo .wm span{opacity:0}
 .photo img{will-change:auto!important}
 
 /* ---------- paragraph tone: soft left-to-right gradient across the whole block ---------- */
-.gp,.copy p,.about p,.btx p,.hero p{background:linear-gradient(90deg,#f3efe8 0%,#8f8b82 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+/* paragraphs: full ink across the line, warming into the product's own light colour towards the line ends (never dimmer than the colour itself) */
+.gp,.copy p,.about p,.btx p,.hero p,.chs .tx p,.mp{background:linear-gradient(90deg,#f3efe8 0%,#f3efe8 42%,var(--pe,#c3cde6) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .copy p,.hero p,.chaintxt{background:linear-gradient(90deg,#f1ede6 0%,var(--pc,#ece8e1) 100%);-webkit-background-clip:text;background-clip:text}
 body,button,input{font-family:'Geist',system-ui,sans-serif}
+
+/* ---------- phone: shared chrome and the inner pages ---------- */
+@media (max-width:760px){
+  #logo{top:18px}
+  #plogo{top:18px}
+  #plogo .pl img{width:38px;height:38px}
+  #menuBtn{top:16px;right:16px;height:42px;padding:6px 13px 6px 6px}
+  body.ch #menuBtn .mbi{width:28px}
+  #dots{display:none}
+  #bar{bottom:16px}
+  body.ch #chap{max-width:170px;padding:0 12px 0 14px;font-size:11px}
+  #panel{top:10px;right:10px;bottom:10px;left:10px;width:auto}
+  .mrow .nm{font-size:28px}
+  .mrow .sub{font-size:13px}
+}
+body.m .mk{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+body.m .mk>span{display:block;transform:translateY(112%);transition:transform 1s cubic-bezier(.2,.75,.2,1)}
+body.m .mk.in>span{transform:none}
+body.m .rv{opacity:0;transform:translateY(22px);transition:opacity .9s ease,transform 1s cubic-bezier(.2,.75,.2,1)}
+body.m .rv.in{opacity:1;transform:none}
+body.m .mp{margin-top:18px;font-size:17px;line-height:1.62}
+body.m .mph{position:relative;overflow:hidden;background:#1a1b1e;width:100%}
+body.m .mph img{position:absolute;left:0;top:-5%;width:100%;height:110%;object-fit:cover;will-change:transform}
+.mpage section{padding:0 22px}
+/* inner pages on a phone: the same soft bands under the header and the bottom bar */
+body.m:has(.mpage)::before,body.m:has(.mpage)::after{content:'';position:fixed;left:0;right:0;z-index:70;pointer-events:none}
+body.m:has(.mpage)::before{top:0;height:84px;background:linear-gradient(var(--bg) 45%,transparent)}
+body.m:has(.mpage)::after{bottom:0;height:86px;background:linear-gradient(transparent,var(--bg) 62%)}
+.mpage h1{font-family:var(--serif);font-weight:400;font-size:clamp(36px,10vw,48px);line-height:1.04;letter-spacing:-.03em}
+.mpage h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,7.8vw,38px);line-height:1.1;letter-spacing:-.025em}
+.mi-hero{padding-top:84px!important}
+.mi-copy{margin-top:28px}
+.mi-copy>img{display:block;width:52px;height:52px;border-radius:22%;margin-bottom:18px}
+.mi-areas{padding-top:12vh!important;text-align:center}
+.mi-turn{padding-top:12vh!important}
+.mi-turn h2{margin-top:26px}
+.mi-end{padding-top:14vh!important;padding-bottom:22vh!important}
+.mi-end .row{margin-top:30px;display:flex;flex-wrap:wrap;gap:12px}
+.mi-end .more{margin-top:44px;display:flex;flex-direction:column;gap:18px}
+.mi-end .more a{display:flex;align-items:center;gap:14px;font-size:18px;font-weight:700}
+.mi-end .more img{width:40px;height:40px;border-radius:22%}

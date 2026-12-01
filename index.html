@@ -12,7 +12,7 @@
 <link rel="preload" as="image" href="assets/arc-inner.webp">
 <link rel="preload" as="image" href="assets/arc-middle.webp">
 <link rel="preload" as="image" href="assets/arc-outer.webp">
-<link rel="stylesheet" href="site.css?v=12">
+<link rel="stylesheet" href="site.css?v=13">
 <style>
 /* the page scrolls smoothly: the world is a fixed layer moved by an eased copy of the scroll position,
    and each stage is pinned by hand (sticky does not work inside a moved layer) */
@@ -119,21 +119,80 @@ html,body{background:#000}
 .chs .dev.wb{width:50vw;height:auto;top:50%;border-radius:10px;filter:drop-shadow(0 24px 60px rgba(0,0,0,.55))}
 .chs .cl.wb img{border-radius:8px}
 .chs .tx{position:absolute;top:26vh;width:34vw;z-index:6}
-.chs .tx p{margin-top:26px;font-size:19px;line-height:1.6;color:rgba(236,232,225,.88);opacity:0;will-change:opacity,transform}
+.chs .tx p{margin-top:26px;font-size:19px;line-height:1.6;opacity:0;will-change:opacity,transform}
 .chs .atx{position:absolute;left:7vw;top:24vh;width:34vw;z-index:2}
 .chs .atx .ex{margin-top:5vh;opacity:0;gap:12px}
 .chs .atx .ex img{width:28px;height:28px;border-radius:22%}
+/* ---------- phone ---------- */
+body.m{transition:background-color .9s ease}
+/* the header and the bottom bar sit on a soft band of the ground colour, so words never run under them */
+body.m::before,body.m::after{content:'';position:fixed;left:0;right:0;z-index:70;pointer-events:none;transition:background .9s ease}
+body.m::before{top:0;height:84px;background:linear-gradient(rgb(var(--g,12,13,15)) 45%,rgba(var(--g,12,13,15),0))}
+body.m::after{bottom:0;height:86px;background:linear-gradient(rgba(var(--g,12,13,15),0),rgb(var(--g,12,13,15)) 62%)}
+body.m #world{position:static;transform:none!important;background:none}
+body.m #mworld section{padding:0 22px}
+body.m .mk{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+body.m .mk>span{display:block;transform:translateY(112%);transition:transform 1s cubic-bezier(.2,.75,.2,1)}
+body.m .mk.in>span{transform:none}
+body.m .rv{opacity:0;transform:translateY(22px);transition:opacity .9s ease,transform 1s cubic-bezier(.2,.75,.2,1)}
+body.m .rv.in{opacity:1;transform:none}
+body.m h2{font-family:var(--serif);font-weight:400;font-size:clamp(30px,8.4vw,40px);line-height:1.08;letter-spacing:-.025em}
+body.m .mp{margin-top:18px;font-size:17px;line-height:1.62}
+body.m .mph{position:relative;overflow:hidden;background:#1a1b1e;width:100%}
+body.m .mph img{position:absolute;left:0;top:-5%;width:100%;height:110%;object-fit:cover;will-change:transform}
+.mb-ban{padding-top:92px!important;padding-bottom:10vh!important}
+.mb-ban .mvid{position:relative;aspect-ratio:16/10;overflow:hidden;background:#15171a}
+.mb-ban .mvid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mb-ban .mlines{margin-top:26px;font-family:var(--serif);font-weight:500;font-size:clamp(34px,10.4vw,48px);line-height:1.02;letter-spacing:-.03em}
+.mb-tools{padding-top:8vh!important;padding-bottom:12vh!important;text-align:center}
+.mb-tools .eb{font-size:12px;letter-spacing:.22em;font-weight:600;color:rgba(236,232,225,.55);text-transform:uppercase;margin-bottom:14px}
+.mb-tools .mgrid{margin-top:40px;display:grid;grid-template-columns:1fr 1fr;gap:34px 18px}
+.mtool img{display:block;margin:0 auto 12px;width:60px;height:60px;border-radius:22%;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.mtool b{display:block;font-size:17px;font-weight:700}
+.mtool span{display:block;margin-top:6px;font-size:14px;line-height:1.45;color:rgba(236,232,225,.74)}
+.mb-ch{padding-top:12vh!important;padding-bottom:12vh!important}
+.mb-ch .mcol{display:grid;grid-template-columns:1.55fr 1fr;gap:12px;align-items:end;margin-bottom:12px}
+.mb-ch .mph.hero{aspect-ratio:4/5}
+.mhead{margin-top:30px}
+.mhead img{display:block;width:52px;height:52px;border-radius:22%;margin-bottom:18px;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.mdev{margin:56px auto 0;text-align:center}
+.mdev.ph img{display:block;margin:0 auto;width:64%;max-width:280px;height:auto;border-radius:8%/3.7%;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.mdev.wb img{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.mdev figcaption{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px;font-size:15px;color:rgba(236,232,225,.86)}
+.mdev figcaption b{font-size:12px;letter-spacing:.16em;font-weight:600;color:rgba(236,232,225,.55)}
+.mdev .mring{width:22px;height:22px;color:var(--pe)}
+.mtx{margin-top:56px}
+.mamb{margin-top:64px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mamb .mph.w{grid-column:span 1}
+.matx{margin-top:40px}
+.matx .ex{margin-top:28px;gap:12px}
+.matx .ex img{width:26px;height:26px;border-radius:22%}
+.mb-breath{padding-top:6vh!important;padding-bottom:12vh!important}
+.mb-breath h2{margin-top:26px;text-align:left}
+.mb-tog{padding-top:10vh!important;padding-bottom:10vh!important}
+.mb-tog .mrowt{display:flex;align-items:center;gap:16px;margin-top:22px;padding-top:22px;border-top:1px solid rgba(236,232,225,.1)}
+.mb-tog .mrowt:first-of-type{margin-top:36px}
+.mb-tog .mrowt img{width:48px;height:48px;border-radius:22%;flex:none}
+.mb-tog .mrowt b{display:block;font-size:17px;margin-bottom:3px}
+.mb-tog .mrowt span{font-size:15px;line-height:1.45;color:rgba(236,232,225,.78)}
+.mb-about{padding-top:10vh!important}
+.mb-about .mme{display:block;width:78%;max-width:340px;margin:34px auto 0;height:auto}
+.mb-end{padding-top:10vh!important;padding-bottom:22vh!important}
+.mb-end h2{font-size:clamp(56px,17vw,84px);line-height:.95;letter-spacing:-.04em;margin-bottom:28px}
 </style>
 </head>
 <body>
 <main id="world"></main>
 <img id="me" src="photos/ufuk.png" alt="Ufuk Karakus">
-<script src="site.js?v=12"></script>
+<script src="site.js?v=13"></script>
 <script>
 const {clamp,sm,seg,lerp,$,PRODUCTS,ORDER}=CID;
 CID.grain();
 CID.ui({dots:true,current:'home'});
 const world=$('#world'),VH=()=>window.innerHeight;
+/* phones get their own flowing page (mobileHome below): no pinned stages, no scrubbed timelines */
+const MOBILE=CID.MOBILE;
+if(MOBILE)document.body.classList.add('m');
 
 /* ---------- scene engine ----------
    every scene is a tall section with a sticky 100vh stage, h viewports tall.
@@ -143,6 +202,7 @@ const world=$('#world'),VH=()=>window.innerHeight;
    so nothing waits and the screen is never left empty. Scrolling is never held or stepped. */
 const scenes=[];
 function addScene(h,build,opts={}){
+  if(MOBILE)return {};
   const s=document.createElement('section');
   s.className='scene'+(opts.plain?' plain':'');
   const st=document.createElement('div');
@@ -277,7 +337,7 @@ CH.kus={
   achips:[[50,46,12,'#d8cdb8',1.1],[74,14,9,'#7d7262',.9],[93,62,15,'#4a4436',1.3],[33,80,10,'#a69a82',1]],
   line:['Less paper on the wall.','Fewer questions at the','start of a shift.']
 };
-/* the same collage for the products with a desk view; sortID has none yet, so a second phone takes its place */
+/* the same collage for every product: three photos, the phone and the desk view */
 const COL=(k,fifth)=>[
   {img:`photos/${k}-a1.jpg`,l:7,t:19,w:30,ar:1.5,sp:1},
   {img:`photos/${k}-hero.jpg`,l:51,t:13,w:25,ar:1.7778,sp:.72,hero:true},
@@ -297,10 +357,10 @@ const ACHIPS=c=>[[50,46,12,c[0],1.1],[74,14,9,c[1],.9],[93,62,15,c[2],1.3],[33,8
 CH.sort={
   ground:[17,18,30],mirror:true,
   head:['Every recurring job,','on time and on <em>record.</em>'],
-  col:COL('sort',['home2','ph','rings']),
+  col:COL('sort',['home2','wb','web']),
   chips:CHIPS(['#8f9aea','#5a6199','#363b62','#b7bdf2']),
-  devs:[['sort-home2','ph'],['sort-area','ph'],['sort-job','ph'],['sort-done','ph']],
-  steps:['What is due, and what is late','One area: safety and fire','One job, open'],
+  devs:[['sort-home2','ph'],['sort-web','wb'],['sort-job','ph'],['sort-done','ph']],
+  steps:['What is due, and what is late','The same list, on the desk','One job, open'],
   t1:['A ready list','on day one.'],
   p1:'Pick your type of business and 49 recurring jobs arrive across seven areas: fire safety, electrical, cleaning, equipment and more. Each one knows how often it falls due.',
   t2:['Closed with','the certificate.'],
@@ -341,6 +401,7 @@ function chapterScene(key,D){
   if(D.mirror){D.col=D.col.map(c=>({...c,l:100-c.l-c.w}));D.chips=D.chips.map(c=>[100-c[0],...c.slice(1)])}
   addScene(13,(sc,st)=>{
     st.classList.add('chs');
+    st.style.setProperty('--pe',CID.PC[key]);
     const chip=c=>`<i class="chip" style="left:${c[0]}vw;top:${c[1]}vh;width:${c[2]}px;height:${c[2]}px;background:${c[3]}"></i>`;
     st.innerHTML=`
       ${D.chips.map(chip).join('')}
@@ -473,6 +534,83 @@ function chapterScene(key,D){
   },{name:P.name,key});
 }
 
+/* ---------- phone: one flowing page ----------
+   the same words, photos and screens as the desktop chapters, laid out in a single column.
+   Only light effects: lines open behind a mask, pieces rise in as they arrive, photos drift a little
+   inside their frames, and the ground takes each product's colour. Nothing is cropped through a face or a word */
+function mobileHome(){
+  world.id='mworld';
+  const mk=lines=>lines.map(l=>`<span class="mk"><span>${l}</span></span>`).join('');
+  const ph=(src,ar,cls='')=>`<div class="mph rv ${cls}" style="aspect-ratio:${ar}"><img alt="" loading="lazy" src="${src}"></div>`;
+  const ring=(i,n)=>`<svg class="mring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="rgba(236,232,225,.2)" stroke-width="1.4"/><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" pathLength="100" stroke-dasharray="${(i/n*100).toFixed(1)} 100" transform="rotate(-90 12 12)"/></svg>`;
+  let html=`
+  <section class="mb-ban" data-g="12,13,15"><div class="mvid rv"><video autoplay muted loop playsinline preload="metadata" poster="video/banner-poster.jpg"><source src="video/banner.webm" type="video/webm"><source src="video/banner.mp4" type="video/mp4"></video></div>
+    <h1 class="mlines">${mk(['Run the shift.'])}${mk(['Keep the <em>record.</em>'])}${mk(['Get your time back.'])}</h1></section>
+  <section class="mb-tools" data-g="12,13,15"><div class="eb rv">companyID</div><h2>${mk(['Four tools.','One roof.'])}</h2>
+    <div class="mgrid">${ORDER.map(k=>`<a class="mtool rv" href="${PRODUCTS[k].href}"><img src="${PRODUCTS[k].logo}" alt=""><b>${PRODUCTS[k].name}</b><span>${TOOL_TXT[k]}</span></a>`).join('')}</div></section>`;
+  ORDER.forEach(k=>{
+    const D=CH[k],P=PRODUCTS[k],hero=D.col.find(c=>c.hero).img,others=D.col.filter(c=>!c.hero&&!c.cls);
+    html+=`
+  <section class="mb-ch" data-k="${k}" data-g="${D.ground.join(',')}" style="--pe:${CID.PC[k]}">
+    <div class="mcol">${ph(others[0].img,1.5,'w')}${ph(others[1].img,.8,'n')}</div>
+    ${ph(hero,.8,'hero')}
+    <div class="mhead"><img class="rv" src="${P.logo}" alt="${P.name}"><h2>${mk(D.head)}</h2></div>
+    ${D.devs.slice(0,3).map(([n,t],i)=>`<figure class="mdev ${t} rv"><img alt="" loading="lazy" src="assets/screens/${n}.webp"><figcaption>${ring(i+1,3)}<b>0${i+1} / 03</b>${D.steps[i]}</figcaption></figure>`).join('')}
+    <div class="mtx"><h2>${mk(D.t1)}</h2><p class="mp rv">${D.p1}</p></div>
+    <figure class="mdev ph rv"><img alt="" loading="lazy" src="assets/screens/${D.devs[3][0]}.webp"></figure>
+    <div class="mtx"><h2>${mk(D.t2)}</h2><p class="mp rv">${D.p2}</p></div>
+    <div class="mamb">${ph(D.amb[0].img,1)}${ph(D.amb[1].img,.8)}${ph(D.amb[2].img,1.5,'w')}${ph(D.amb[3].img,1.2,'w')}</div>
+    <div class="matx"><h2>${mk(D.line)}</h2><a class="btn ex rv" href="${P.href}"><img src="${P.logo}" alt="">Explore ${P.name} <span aria-hidden="true">↗</span></a></div>
+  </section>`;
+    if(k==='sort')html+=`
+  <section class="mb-breath" data-k="sort" data-g="20,22,44">${ph('photos/bg-breath.jpg',.8)}<h2>${mk(['Nothing here should','depend on someone','<em>remembering.</em>'])}</h2></section>`;
+  });
+  const tog={kus:'Runs the roster and the alerts.',sort:'Keeps every recurring job on time.',relay:'Carries the handover between shifts.',tip:'Shares the tips on the record.'};
+  html+=`
+  <section class="mb-tog" data-g="12,13,15"><h2>${mk(['One shift.','Four tools.','<em>One record.</em>'])}</h2>
+    ${ORDER.map(k=>`<a class="mrowt rv" href="${PRODUCTS[k].href}"><img src="${PRODUCTS[k].logo}" alt=""><span><b>${PRODUCTS[k].name}</b>${tog[k]}</span></a>`).join('')}</section>
+  <section class="mb-about" data-g="12,13,15"><h2>${mk(['I design and build','software for people','who <em>run shifts.</em>'])}</h2>
+    <p class="mp rv">Fifteen years in design, six of them running my own studio with a team of eight. Now I build apps end to end, from the first sketch to the last line of code.</p>
+    <img class="mme rv" src="photos/ufuk.png" alt="Ufuk Karakus"></section>
+  <section class="mb-end" data-g="12,13,15"><h2>${mk(['Let’s <em>talk.</em>'])}</h2><a class="btn rv" href="contact.html">Contact</a></section>`;
+  world.innerHTML=html;
+  $('#me').style.display='none';
+  $('#cta').onclick=e=>{e.preventDefault();location.href='contact.html'};
+
+  /* reveal: masks open line by line, pieces rise in, once */
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(!e.isIntersecting)return;
+    e.target.classList.add('in');io.unobserve(e.target);
+  }),{threshold:.18,rootMargin:'0px 0px -6% 0px'});
+  world.querySelectorAll('.rv,.mk').forEach(n=>io.observe(n));
+  /* stagger lines that share a heading */
+  world.querySelectorAll('h1,h2').forEach(hd=>hd.querySelectorAll('.mk>span').forEach((s,i)=>{s.style.transitionDelay=(i*.09)+'s'}));
+
+  /* the ground takes the colour of the section that fills the middle of the screen; the header shows its product */
+  const secs=[...world.children];
+  const so=new IntersectionObserver(es=>es.forEach(e=>{
+    if(!e.isIntersecting)return;
+    document.body.style.backgroundColor=`rgb(${e.target.dataset.g})`;
+    document.body.style.setProperty('--g',e.target.dataset.g);
+    CID.setChapter(e.target.dataset.k||null);
+  }),{rootMargin:'-45% 0px -45% 0px'});
+  secs.forEach(s=>so.observe(s));
+
+  /* photos drift a little inside their frames while they cross the screen */
+  const imgs=[...world.querySelectorAll('.mph img')];
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduce)(function drift(){
+    const vh=innerHeight;
+    imgs.forEach(im=>{
+      const r=im.parentNode.getBoundingClientRect();
+      if(r.bottom<0||r.top>vh)return;
+      const p=(r.top+r.height/2)/vh-.5;
+      im.style.transform=`translate3d(0,${(-p*7).toFixed(2)}%,0)`;
+    });
+    requestAnimationFrame(drift);
+  })();
+}
+
 ORDER.forEach(key=>{
   chapterScene(key,CH[key]);
 
@@ -569,6 +707,11 @@ addScene(1,(sc,st)=>{
   st.innerHTML=`<div class="end"><h2>Let’s <em>talk.</em></h2><div class="row"><a class="btn" href="contact.html">Contact</a></div></div>`;
 },{name:'Contact',plain:true});
 
+if(MOBILE){
+  mobileHome();
+  CID.roll();
+  CID.intro();
+}else{
 /* ---------- layout: stack scenes with a one-viewport overlap ---------- */
 let dirty=true;
 function layout(){
@@ -635,6 +778,7 @@ let cur=scrollY,last=-1;
   }
   requestAnimationFrame(frame);
 })();
+}
 </script>
 </body>
 </html>
