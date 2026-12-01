@@ -12,7 +12,7 @@
 <link rel="preload" as="image" href="assets/arc-inner.webp">
 <link rel="preload" as="image" href="assets/arc-middle.webp">
 <link rel="preload" as="image" href="assets/arc-outer.webp">
-<link rel="stylesheet" href="site.css?v=11">
+<link rel="stylesheet" href="site.css?v=12">
 <style>
 /* the page scrolls smoothly: the world is a fixed layer moved by an eased copy of the scroll position,
    and each stage is pinned by hand (sticky does not work inside a moved layer) */
@@ -128,7 +128,7 @@ html,body{background:#000}
 <body>
 <main id="world"></main>
 <img id="me" src="photos/ufuk.png" alt="Ufuk Karakus">
-<script src="site.js?v=11"></script>
+<script src="site.js?v=12"></script>
 <script>
 const {clamp,sm,seg,lerp,$,PRODUCTS,ORDER}=CID;
 CID.grain();
@@ -297,10 +297,10 @@ const ACHIPS=c=>[[50,46,12,c[0],1.1],[74,14,9,c[1],.9],[93,62,15,c[2],1.3],[33,8
 CH.sort={
   ground:[17,18,30],mirror:true,
   head:['Every recurring job,','on time and on <em>record.</em>'],
-  col:COL('sort',['home','ph','detail']),
+  col:COL('sort',['home2','ph','rings']),
   chips:CHIPS(['#8f9aea','#5a6199','#363b62','#b7bdf2']),
-  devs:[['sort-home','ph'],['sort-detail','ph'],['sort-all','ph'],['sort-how','ph']],
-  steps:['What is due, and what is late','One job, open','Every job, in one list'],
+  devs:[['sort-home2','ph'],['sort-area','ph'],['sort-job','ph'],['sort-done','ph']],
+  steps:['What is due, and what is late','One area: safety and fire','One job, open'],
   t1:['A ready list','on day one.'],
   p1:'Pick your type of business and 49 recurring jobs arrive across seven areas: fire safety, electrical, cleaning, equipment and more. Each one knows how often it falls due.',
   t2:['Closed with','the certificate.'],
@@ -311,10 +311,10 @@ CH.sort={
 CH.relay={
   ground:[12,24,25],
   head:['What was done.','Where we left <em>off.</em>'],
-  col:COL('relay',['rooms','wb','web']),
+  col:COL('relay',['sheet','wb','web']),
   chips:CHIPS(['#4db3a8','#2f6f69','#1f4744','#F2870D']),
-  devs:[['relay-rooms','ph'],['relay-web','wb'],['relay-handover','ph'],['relay-takeover','ph']],
-  steps:['Today’s rooms, one by one','The handover, on the desk','Relay: hand over in two parts'],
+  devs:[['relay-shift','ph'],['relay-web','wb'],['relay-sheet','ph'],['relay-tasks','ph']],
+  steps:['Your shift, at a glance','The handover, on the desk','Relay: hand over in two parts'],
   t1:['The next shift starts','where you stopped.'],
   p1:'At the end of a shift, Relay asks two things: what was done today and where you left off. The next person opens it first and confirms on the spot: left as told, or not.',
   t2:['Proof without','paperwork.'],
@@ -325,10 +325,10 @@ CH.relay={
 CH.tip={
   ground:[12,20,16],mirror:true,
   head:['Every euro of the tip pool,','on the <em>record.</em>'],
-  col:COL('tip',['home','wb','web']),
+  col:COL('tip',['share','wb','web']),
   chips:CHIPS(['#C8A483','#7a6a52','#2c3a31','#E4C49C']),
-  devs:[['tip-home','ph'],['tip-web','wb'],['tip-chart','ph'],['tip-notice','ph']],
-  steps:['Your share, on payout day','The split, on the desk','Every period, side by side'],
+  devs:[['tip-roster','ph'],['tip-web','wb'],['tip-chart2','ph'],['tip-share','ph']],
+  steps:['Your shifts and earnings','The split, on the desk','Every period, side by side'],
   t1:['Shared','to the cent.'],
   p1:'Till, tip box and card tips go in with their slips. Split equally, by group or with multipliers, and the payout always adds up exactly to the pool.',
   t2:['Each person sees','their own share.'],
