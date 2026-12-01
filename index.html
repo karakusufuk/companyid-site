@@ -12,7 +12,7 @@
 <link rel="preload" as="image" href="assets/arc-inner.webp">
 <link rel="preload" as="image" href="assets/arc-middle.webp">
 <link rel="preload" as="image" href="assets/arc-outer.webp">
-<link rel="stylesheet" href="site.css?v=13">
+<link rel="stylesheet" href="site.css?v=14">
 <style>
 /* the page scrolls smoothly: the world is a fixed layer moved by an eased copy of the scroll position,
    and each stage is pinned by hand (sticky does not work inside a moved layer) */
@@ -184,7 +184,7 @@ body.m .mph img{position:absolute;left:0;top:-5%;width:100%;height:110%;object-f
 <body>
 <main id="world"></main>
 <img id="me" src="photos/ufuk.png" alt="Ufuk Karakus">
-<script src="site.js?v=13"></script>
+<script src="site.js?v=14"></script>
 <script>
 const {clamp,sm,seg,lerp,$,PRODUCTS,ORDER}=CID;
 CID.grain();
@@ -312,13 +312,13 @@ const CH={};
 CH.kus={
   ground:[24,21,15],
   head:['Your shifts, your hours,','your <em>team.</em>'],
-  devs:[['kus-home','ph'],['kus-web','wb'],['kus-alarm','ph'],['kus-holiday','ph']],
+  devs:[['kus-ph-a','ph'],['kus-web','wb'],['kus-alarm','ph'],['kus-holiday','ph']],
   /* collage: left vw, top vh, width vw, aspect w/h, speed; hero is the one that grows */
   col:[
     {img:'photos/kus-a1.jpg',l:7,t:19,w:30,ar:1.5,sp:1},
     {img:'photos/kus-hero.jpg',l:51,t:13,w:25,ar:1.7778,sp:.72,hero:true},
     {img:'photos/kus-a2.jpg',l:81,t:44,w:11,ar:.8,sp:1.32},
-    {img:'assets/screens/kus-home.webp',l:41,t:47,w:10.5,ar:.462,sp:1.14,cls:'shot ph'},
+    {img:'assets/screens/kus-ph-a.webp',l:41,t:47,w:10.5,ar:.462,sp:1.14,cls:'shot ph'},
     {img:'assets/screens/kus-web.webp',l:13,t:63,w:25,ar:1.813,sp:.88,cls:'shot wb'}
   ],
   /* small colour chips between the photos, sampled from the product's palette */
@@ -357,9 +357,9 @@ const ACHIPS=c=>[[50,46,12,c[0],1.1],[74,14,9,c[1],.9],[93,62,15,c[2],1.3],[33,8
 CH.sort={
   ground:[17,18,30],mirror:true,
   head:['Every recurring job,','on time and on <em>record.</em>'],
-  col:COL('sort',['home2','wb','web']),
+  col:COL('sort',['ph-a','wb','panel-a']),
   chips:CHIPS(['#8f9aea','#5a6199','#363b62','#b7bdf2']),
-  devs:[['sort-home2','ph'],['sort-web','wb'],['sort-job','ph'],['sort-done','ph']],
+  devs:[['sort-ph-a','ph'],['sort-panel-a','wb'],['sort-ph-b','ph'],['sort-ph-c','ph']],
   steps:['What is due, and what is late','The same list, on the desk','One job, open'],
   t1:['A ready list','on day one.'],
   p1:'Pick your type of business and 49 recurring jobs arrive across seven areas: fire safety, electrical, cleaning, equipment and more. Each one knows how often it falls due.',
